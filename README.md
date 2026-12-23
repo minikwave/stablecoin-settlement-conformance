@@ -82,8 +82,9 @@ practice.
 
 - **Separately from the oracle.** Every case has an answer that was decided from the rules and written
   down on its own. The tests compare it with what the oracle says.
-- **Twice.** The [Node.js implementation](implementations/node) was written from the documents, not from
-  the Python code. Both agree on every case and on 180,000 random inputs.
+- **Twice.** The [Node.js implementation](implementations/node) follows the documents instead of the
+  Python code. Both agree on every case and on 180,000 random inputs. The same team wrote both, so an
+  implementation from outside would be a stronger test and is very welcome.
 - **Against mistakes.** 36 typical errors, such as counting a repeated row or trusting an operator's own
   confirmation, are planted in the oracle one at a time. Each one makes at least one case fail.
 
