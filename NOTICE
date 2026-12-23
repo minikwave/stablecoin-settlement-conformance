@@ -1,0 +1,6 @@
+Stablecoin Settlement Conformance
+Copyright 2026 Blockwave Labs Co., Ltd.
+
+Every fixture in this repository is synthetic. Names such as PayChain and USDC appear only as labels
+inside the fixtures. They indicate neither a deployment nor an endorsement, and this is not an official
+implementation of either.
