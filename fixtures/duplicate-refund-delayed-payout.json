@@ -1,0 +1,76 @@
+{
+  "orders": [
+    {
+      "asset": "JPY",
+      "id": "b",
+      "scale": 0
+    }
+  ],
+  "records": [
+    {
+      "amount_minor": "20000",
+      "asset": "JPY",
+      "id": "b:charge",
+      "kind": "charge",
+      "order_ref": "b",
+      "scale": 0,
+      "source": "order_ledger"
+    },
+    {
+      "amount_minor": "3000",
+      "asset": "JPY",
+      "id": "b:refund",
+      "kind": "refund",
+      "order_ref": "b",
+      "scale": 0,
+      "source": "order_ledger"
+    },
+    {
+      "amount_minor": "3000",
+      "asset": "JPY",
+      "id": "b:refund",
+      "kind": "refund",
+      "order_ref": "b",
+      "scale": 0,
+      "source": "order_ledger"
+    },
+    {
+      "amount_minor": "300",
+      "asset": "JPY",
+      "id": "b:fee",
+      "kind": "fee",
+      "order_ref": "b",
+      "scale": 0,
+      "source": "order_ledger"
+    },
+    {
+      "amount_minor": "14000",
+      "asset": "JPY",
+      "id": "b-day1",
+      "kind": "payout",
+      "order_ref": "b",
+      "scale": 0,
+      "source": "payout_statement"
+    },
+    {
+      "amount_minor": "2700",
+      "asset": "JPY",
+      "id": "b-day2",
+      "kind": "payout",
+      "order_ref": "b",
+      "scale": 0,
+      "source": "payout_statement"
+    },
+    {
+      "amount_minor": null,
+      "asset": null,
+      "id": "b:receipt",
+      "kind": "receipt",
+      "order_ref": "b",
+      "scale": null,
+      "source": "paychain_fixture"
+    }
+  ],
+  "schema": "settlement-evidence/v1",
+  "synthetic": true
+}

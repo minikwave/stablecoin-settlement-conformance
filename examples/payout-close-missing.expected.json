@@ -1,0 +1,27 @@
+{
+  "asset": "USDC",
+  "case_id": "missing",
+  "merchant_aware_check": "INCONCLUSIVE",
+  "merchants": [
+    {
+      "allocated_minor": null,
+      "expected_minor": "90000000",
+      "merchant_ref": "merchant-A"
+    },
+    {
+      "allocated_minor": null,
+      "expected_minor": "100000000",
+      "merchant_ref": "merchant-B"
+    }
+  ],
+  "production_authorization": false,
+  "reason_codes": [
+    "MISSING_MERCHANT_ALLOCATION"
+  ],
+  "receipt_amount_display": "190.000000",
+  "receipt_authentication": "NOT_PERFORMED",
+  "receipt_fixture_ref": "synthetic-omnibus-190",
+  "scale": 6,
+  "schema": "payout-close-report/v1",
+  "total_only_check": "MATCH"
+}

@@ -1,0 +1,40 @@
+{
+  "orders": [
+    {
+      "asset": "JPY",
+      "id": "d",
+      "scale": 0
+    }
+  ],
+  "records": [
+    {
+      "amount_minor": "1000",
+      "asset": "JPY",
+      "id": "d:charge",
+      "kind": "charge",
+      "order_ref": "d",
+      "scale": 0,
+      "source": "order_ledger"
+    },
+    {
+      "amount_minor": null,
+      "asset": null,
+      "id": "d:receipt",
+      "kind": "receipt",
+      "order_ref": "d",
+      "scale": null,
+      "source": "paychain_fixture"
+    },
+    {
+      "amount_minor": null,
+      "asset": null,
+      "id": "d:anchor",
+      "kind": "anchor",
+      "order_ref": "d",
+      "scale": null,
+      "source": "paychain_fixture"
+    }
+  ],
+  "schema": "settlement-evidence/v1",
+  "synthetic": true
+}

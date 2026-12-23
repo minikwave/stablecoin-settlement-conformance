@@ -1,0 +1,31 @@
+{
+  "orders": [
+    {
+      "asset": "JPY",
+      "id": "f",
+      "scale": 0
+    }
+  ],
+  "records": [
+    {
+      "amount_minor": "20000",
+      "asset": "JPY",
+      "id": "f:charge",
+      "kind": "charge",
+      "order_ref": "f",
+      "scale": 0,
+      "source": "order_ledger"
+    },
+    {
+      "amount_minor": "123000000",
+      "asset": "USDC",
+      "id": "f:payout",
+      "kind": "payout",
+      "order_ref": "f",
+      "scale": 6,
+      "source": "payout_statement"
+    }
+  ],
+  "schema": "settlement-evidence/v1",
+  "synthetic": true
+}

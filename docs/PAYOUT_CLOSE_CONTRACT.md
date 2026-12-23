@@ -1,0 +1,15 @@
+# Portable payout-close conformance contract v1
+
+This standalone fixture corpus tests interoperable merchant-close implementations without sharing production data or exposing a vendor's algorithms. Existing SoftLedger MCP already covers partial-refund adjustments, wrong-merchant posting and audit packs. This kit is an independent normative synthetic fixture, small oracle and reproducible acceptance criteria, not a duplicate of that product.
+
+## Same receipt, distinct close verdict
+
+Synthetic omnibus receipt (identical object across all cases): 190 USDC, scale 6, illustrative PayChain testnet fixture, not a chain transaction or claim that the asset is deployed on it.
+Merchant A expected 100 minus prior refund 10 = 90; B expected 100. Correct allocation A90/B100: FIXTURE_MATCH. Swapped allocation A100/B90: BLOCK. Missing allocation: INCONCLUSIVE. The naive total-only check returns MATCH for all three.
+
+## Adapter contract
+An approved future PayChain testnet adapter should export read-only, versioned fixtures and never send transactions. Bind a chain ID, network, token identity and decimals to independently observed receipt identity and provenance; capture event/block references and confirmation/finality observation independently; keep operator-provided merchant obligations (gross and prior refund) and independent payout allocation separately sourced. Validate amounts in base units, merchant references and explicit receipt-ID join. Missing provenance or merchant allocation cannot yield a production-close approval. Ambiguous mappings, cross-asset arithmetic and conflicting merchant allocation must stop or enter review. Fixture reference here is artificial, with only a network hint. No adapter, RPC, proof, receipt authentication, source authentication, or chain finality check is implemented.
+
+Machine-readable v1 test input keys are schema, synthetic, case_id, receipt, merchant_ledger, allocation. Receipt fields: fixture_ref, network_hint (paychain-testnet-fixture), asset, scale, amount_minor. Ledger fields: merchant_ref, gross_minor, prior_refund_minor. Allocation fields: merchant_ref, receipt_ref, amount_minor; null if evidence is unavailable. Amounts are non-negative canonical integer strings (max 38 digits); bounded exact-scale arithmetic. Fixture ledger and allocation each require unique merchant reference and receipt identity. This deliberately covers one omnibus receipt and one evidence row per merchant; future split allocations and later statements need new versioned cases. Allocation totals mismatching the receipt block; absence of the entire allocation marks inconclusive. Not an industry standard or production attestation.
+
+Invoke `python -m settlement_evidence compare-close fixtures/payout-close/swapped.json`; any language may compare its implementation's normalized results to expected JSON in examples. Compare expected merchant amounts, allocated amount, receipt equality, verdict and reason codes. No claim of external conformance until another implementation is tested against these fixtures.

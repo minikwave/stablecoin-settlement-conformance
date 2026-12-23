@@ -1,0 +1,49 @@
+{
+  "orders": [
+    {
+      "asset": "USDC",
+      "id": "e",
+      "scale": 6
+    }
+  ],
+  "records": [
+    {
+      "amount_minor": "1234567",
+      "asset": "USDC",
+      "id": "e:charge",
+      "kind": "charge",
+      "order_ref": "e",
+      "scale": 6,
+      "source": "order_ledger"
+    },
+    {
+      "amount_minor": "1",
+      "asset": "USDC",
+      "id": "e:refund",
+      "kind": "refund",
+      "order_ref": "e",
+      "scale": 6,
+      "source": "order_ledger"
+    },
+    {
+      "amount_minor": "20000",
+      "asset": "USDC",
+      "id": "e:fee",
+      "kind": "fee",
+      "order_ref": "e",
+      "scale": 6,
+      "source": "order_ledger"
+    },
+    {
+      "amount_minor": "1214566",
+      "asset": "USDC",
+      "id": "e:payout",
+      "kind": "payout",
+      "order_ref": "e",
+      "scale": 6,
+      "source": "payout_statement"
+    }
+  ],
+  "schema": "settlement-evidence/v1",
+  "synthetic": true
+}
