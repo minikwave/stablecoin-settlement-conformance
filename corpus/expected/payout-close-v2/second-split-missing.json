@@ -1,0 +1,60 @@
+{
+  "asset": "USDC",
+  "batch_ref": "batch-02",
+  "case_id": "second-split-missing",
+  "exact_duplicates_ignored": 0,
+  "expected_total_minor": "190000000",
+  "findings": [
+    {
+      "code": "MERCHANT_ALLOCATION_MISMATCH",
+      "ref": "merchant-A",
+      "subject": "merchant"
+    },
+    {
+      "code": "RECEIPT_NOT_FULLY_ALLOCATED",
+      "ref": "synthetic-second-30",
+      "subject": "receipt"
+    }
+  ],
+  "merchant_aware_check": "BLOCK",
+  "merchants": [
+    {
+      "allocated_minor": "60000000",
+      "difference_minor": "30000000",
+      "expected_minor": "90000000",
+      "merchant_ref": "merchant-A"
+    },
+    {
+      "allocated_minor": "100000000",
+      "difference_minor": "0",
+      "expected_minor": "100000000",
+      "merchant_ref": "merchant-B"
+    }
+  ],
+  "production_authorization": false,
+  "reason_codes": [
+    "MERCHANT_ALLOCATION_MISMATCH",
+    "RECEIPT_NOT_FULLY_ALLOCATED"
+  ],
+  "receipt_authentication": "NOT_PERFORMED",
+  "receipt_total_minor": "190000000",
+  "receipts": [
+    {
+      "allocated_minor": "160000000",
+      "amount_minor": "160000000",
+      "observation": "CONFIRMED",
+      "receipt_ref": "synthetic-first-160",
+      "unallocated_minor": "0"
+    },
+    {
+      "allocated_minor": "0",
+      "amount_minor": "30000000",
+      "observation": "CONFIRMED",
+      "receipt_ref": "synthetic-second-30",
+      "unallocated_minor": "30000000"
+    }
+  ],
+  "scale": 6,
+  "schema": "payout-close-report/v2",
+  "total_only_check": "MATCH"
+}

@@ -1,0 +1,67 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "stablecoin-settlement-conformance"
+description = "Synthetic fixtures, a reference oracle and a runner that test whether a payout close is right for each merchant, not only in total."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Blockwave Labs", email = "contact@blockwavelabs.io" }]
+keywords = ["settlement", "reconciliation", "stablecoin", "payouts", "conformance", "test-fixtures"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Financial and Insurance Industry",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Office/Business :: Financial",
+  "Topic :: Software Development :: Testing",
+]
+dependencies = []
+dynamic = ["version"]
+
+[project.optional-dependencies]
+dev = ["jsonschema>=4.21", "mypy>=1.13", "ruff>=0.16,<0.17"]
+
+[project.scripts]
+settlement-evidence = "settlement_evidence.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/minikwave/stablecoin-settlement-conformance"
+
+[tool.hatch.version]
+path = "settlement_evidence/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["settlement_evidence"]
+
+# The corpus lives at the top of the repository so that any language can use it.
+[tool.hatch.build.targets.wheel.force-include]
+corpus = "settlement_evidence/_corpus"
+
+[tool.hatch.build.targets.sdist]
+include = ["settlement_evidence", "corpus", "docs", "implementations", "tests", "tools", "*.md", "NOTICE", "Makefile"]
+
+[tool.mypy]
+python_version = "3.10"
+packages = ["settlement_evidence"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["B", "C4", "E", "F", "I", "PLW", "RUF100", "SIM", "UP", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+"tools/*" = ["E402"]  # they put the checkout on sys.path first
+# Long lines: Korean text counts double, HTML and quoted source stay in one piece.
+"settlement_evidence/demo*.py" = ["E501"]
+"tools/cases_*.py" = ["E501"]
+"tools/mutation_check.py" = ["E501"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["settlement_evidence", "cases_rejected", "cases_v1", "cases_v2", "random_inputs"]

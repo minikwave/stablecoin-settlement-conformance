@@ -1,0 +1,47 @@
+{
+  "asset": "USDC",
+  "batch_ref": "batch-02",
+  "case_id": "sale-without-id",
+  "exact_duplicates_ignored": 0,
+  "expected_total_minor": null,
+  "findings": [
+    {
+      "code": "MISSING_SOURCE_ID",
+      "ref": "merchant-B",
+      "subject": "ledger"
+    }
+  ],
+  "merchant_aware_check": "INCONCLUSIVE",
+  "merchants": [
+    {
+      "allocated_minor": "90000000",
+      "difference_minor": "0",
+      "expected_minor": "90000000",
+      "merchant_ref": "merchant-A"
+    },
+    {
+      "allocated_minor": "100000000",
+      "difference_minor": null,
+      "expected_minor": null,
+      "merchant_ref": "merchant-B"
+    }
+  ],
+  "production_authorization": false,
+  "reason_codes": [
+    "MISSING_SOURCE_ID"
+  ],
+  "receipt_authentication": "NOT_PERFORMED",
+  "receipt_total_minor": "190000000",
+  "receipts": [
+    {
+      "allocated_minor": "190000000",
+      "amount_minor": "190000000",
+      "observation": "CONFIRMED",
+      "receipt_ref": "synthetic-omnibus-190",
+      "unallocated_minor": "0"
+    }
+  ],
+  "scale": 6,
+  "schema": "payout-close-report/v2",
+  "total_only_check": "NOT_COMPARABLE"
+}

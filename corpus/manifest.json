@@ -1,0 +1,1764 @@
+{
+  "schema": "conformance-manifest/v1",
+  "corpus_version": "0.4.0",
+  "synthetic": true,
+  "cases_sha256": "9b4c06a27365584c99aef829c071c46222e4cf2388a2743daf35979be5d05199",
+  "cases": [
+    {
+      "id": "order-v1/partial-refund-gap",
+      "contract": "settlement-evidence/v1",
+      "kind": "report",
+      "title": {
+        "en": "Payout smaller than sale minus refund and fee",
+        "ko": "판매에서 환불과 수수료를 뺀 금액보다 적은 지급"
+      },
+      "story": {
+        "en": "Sold for 20,000, refunded 3,000, fee 300. The payout is 14,000 instead of 16,700.",
+        "ko": "20,000에 팔고 3,000을 환불했으며 수수료는 300입니다. 16,700을 받아야 하는데 14,000을 받았습니다."
+      },
+      "input": "inputs/order-v1/partial-refund-gap.json",
+      "input_sha256": "f5a9a66023f8225fb1f04192b19182e593c18330b8d9c388845116bc531c48ff",
+      "expected": "expected/order-v1/partial-refund-gap.json",
+      "expected_sha256": "b8c26d781876df3a9b7d5f248a459536768acc228ab3e11ea17ef8fb002e5474",
+      "label": {
+        "verdict": "DIFFERENCE",
+        "orders": {
+          "a": {
+            "reasons": [
+              "PAYOUT_DIFFERENCE"
+            ],
+            "expected_minor": "16700",
+            "observed_minor": "14000"
+          }
+        }
+      }
+    },
+    {
+      "id": "order-v1/duplicate-refund-delayed-payout",
+      "contract": "settlement-evidence/v1",
+      "kind": "report",
+      "title": {
+        "en": "Repeated refund row and a second payout",
+        "ko": "반복된 환불 행과 뒤늦은 두 번째 지급"
+      },
+      "story": {
+        "en": "The refund is exported twice and counted once. A second payout of 2,700 closes the gap.",
+        "ko": "환불이 두 번 내보내져 한 번만 셌습니다. 두 번째 지급 2,700으로 금액이 맞습니다."
+      },
+      "input": "inputs/order-v1/duplicate-refund-delayed-payout.json",
+      "input_sha256": "f8728cc1e6ca083f5121328e156772c274540f155b94e969cb131cee12a4455e",
+      "expected": "expected/order-v1/duplicate-refund-delayed-payout.json",
+      "expected_sha256": "6da5c12613e5f3a36fd71892afeda0219f45ce9c65eae0e1b46ff8ab881d89c5",
+      "label": {
+        "verdict": "ARITHMETIC_MATCH",
+        "orders": {
+          "b": {
+            "reasons": [
+              "EXACT_DUPLICATE_IGNORED"
+            ],
+            "expected_minor": "16700",
+            "observed_minor": "16700"
+          }
+        }
+      }
+    },
+    {
+      "id": "order-v1/missing-identity",
+      "contract": "settlement-evidence/v1",
+      "kind": "report",
+      "title": {
+        "en": "Payout record without an ID",
+        "ko": "식별자가 없는 지급 기록"
+      },
+      "story": {
+        "en": "The amount is right, but a payout without an ID cannot be counted.",
+        "ko": "금액은 맞지만 식별자가 없는 지급은 셀 수 없습니다."
+      },
+      "input": "inputs/order-v1/missing-identity.json",
+      "input_sha256": "7eca851584d8056413634dc329375d2cda03f70aa12f73b641003d72d4a87bbf",
+      "expected": "expected/order-v1/missing-identity.json",
+      "expected_sha256": "fdbd31979edbeaa4f7d7cd47a844a136e0e5383a9f78dc0e6a333b1ade555350",
+      "label": {
+        "verdict": "REVIEW",
+        "orders": {
+          "c": {
+            "reasons": [
+              "MISSING_PAYOUT_STATEMENT",
+              "MISSING_SOURCE_ID",
+              "NO_FIXTURE_RECEIPT",
+              "UNRESOLVED_INPUT_RECORDS"
+            ],
+            "expected_minor": "16700",
+            "observed_minor": "0"
+          }
+        }
+      }
+    },
+    {
+      "id": "order-v1/anchor-is-not-deposit",
+      "contract": "settlement-evidence/v1",
+      "kind": "report",
+      "title": {
+        "en": "Receipt and anchor, but no payout",
+        "ko": "영수증과 앵커는 있지만 지급이 없음"
+      },
+      "story": {
+        "en": "An anchored receipt shows that something was recorded. It does not show a deposit.",
+        "ko": "앵커된 영수증은 기록이 있었다는 뜻입니다. 입금을 보여 주지는 않습니다."
+      },
+      "input": "inputs/order-v1/anchor-is-not-deposit.json",
+      "input_sha256": "c93a07da57a52da9e0f1ad784e3e3dffa564f827db7b07bed745572d19df6e72",
+      "expected": "expected/order-v1/anchor-is-not-deposit.json",
+      "expected_sha256": "2a78273bfe5ca48a13cd0ae171e6039744ab536b82820b3cb31ecc00533d6c32",
+      "label": {
+        "verdict": "REVIEW",
+        "orders": {
+          "d": {
+            "reasons": [
+              "MISSING_PAYOUT_STATEMENT"
+            ],
+            "expected_minor": "1000",
+            "observed_minor": "0"
+          }
+        }
+      }
+    },
+    {
+      "id": "order-v1/usdc-exact-units",
+      "contract": "settlement-evidence/v1",
+      "kind": "report",
+      "title": {
+        "en": "Six-decimal amounts, exact to the unit",
+        "ko": "소수 6자리 금액을 최소 단위까지 계산"
+      },
+      "story": {
+        "en": "1.234567 minus 0.000001 minus 0.02 is paid as exactly 1.214566.",
+        "ko": "1.234567에서 0.000001과 0.02를 뺀 1.214566이 정확히 지급됐습니다."
+      },
+      "input": "inputs/order-v1/usdc-exact-units.json",
+      "input_sha256": "3009d89cc7bc94febbe843c76b9f4317398c53d48fed228422b4af30517ca071",
+      "expected": "expected/order-v1/usdc-exact-units.json",
+      "expected_sha256": "e64b55486c196b5e3ca58aa67d33fa9fc11755b3803fff59d5839dba3065c5f1",
+      "label": {
+        "verdict": "ARITHMETIC_MATCH",
+        "orders": {
+          "e": {
+            "reasons": [
+              "NO_FIXTURE_RECEIPT"
+            ],
+            "expected_minor": "1214566",
+            "observed_minor": "1214566"
+          }
+        }
+      }
+    },
+    {
+      "id": "order-v1/fx-not-implicit",
+      "contract": "settlement-evidence/v1",
+      "kind": "report",
+      "title": {
+        "en": "Sale in JPY, payout in USDC",
+        "ko": "판매는 JPY, 지급은 USDC"
+      },
+      "story": {
+        "en": "No exchange rate is supplied, so the two are not compared.",
+        "ko": "환율이 주어지지 않아 두 금액을 비교하지 않습니다."
+      },
+      "input": "inputs/order-v1/fx-not-implicit.json",
+      "input_sha256": "d40d7308c5050814c3a30eb4feb045380d8c5dd4612e949747235be14d1cc69d",
+      "expected": "expected/order-v1/fx-not-implicit.json",
+      "expected_sha256": "991f71d42d8032cba10f5f034993614b9c56381c480d255c899297003fea117e",
+      "label": {
+        "verdict": "REVIEW",
+        "orders": {
+          "f": {
+            "reasons": [
+              "ASSET_OR_SCALE_MISMATCH",
+              "MISSING_PAYOUT_STATEMENT",
+              "NO_FIXTURE_RECEIPT"
+            ],
+            "expected_minor": "20000",
+            "observed_minor": "0"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v1/correct",
+      "contract": "payout-close-fixture/v1",
+      "kind": "report",
+      "title": {
+        "en": "Correct allocation",
+        "ko": "올바른 배분"
+      },
+      "story": {
+        "en": "Merchant A receives 90 and merchant B receives 100, as the ledger says.",
+        "ko": "원장대로 가맹점 A가 90, 가맹점 B가 100을 받습니다."
+      },
+      "input": "inputs/payout-close-v1/correct.json",
+      "input_sha256": "b5a71d5e246c1c083bc5a7ec1bc496a3b40eb5b50986877419f755e0b4fe84c7",
+      "expected": "expected/payout-close-v1/correct.json",
+      "expected_sha256": "7eeb8374c3772aa561af3acbeb8d14423b35ce81c39f10124c94bd9417df746d",
+      "label": {
+        "verdict": "FIXTURE_MATCH",
+        "reason_codes": [],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v1/swapped",
+      "contract": "payout-close-fixture/v1",
+      "kind": "report",
+      "title": {
+        "en": "Swapped allocation",
+        "ko": "뒤바뀐 배분"
+      },
+      "story": {
+        "en": "Merchant A receives 100 and merchant B receives 90. The total is still 190.",
+        "ko": "가맹점 A가 100, 가맹점 B가 90을 받습니다. 합계는 여전히 190입니다."
+      },
+      "input": "inputs/payout-close-v1/swapped.json",
+      "input_sha256": "b12a929f9b7b26b536e702b6990c9b851d0ee667a62992c77c5b03cf953aae4e",
+      "expected": "expected/payout-close-v1/swapped.json",
+      "expected_sha256": "ce9c05f06e00523d6cebd69b701bd994a776b9a3df319fc46dfe3bfffe3a8a4a",
+      "label": {
+        "verdict": "BLOCK",
+        "reason_codes": [
+          "MERCHANT_ALLOCATION_MISMATCH"
+        ],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "100000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "90000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v1/missing",
+      "contract": "payout-close-fixture/v1",
+      "kind": "report",
+      "title": {
+        "en": "Missing allocation",
+        "ko": "배분 기록 없음"
+      },
+      "story": {
+        "en": "The receipt equals the ledger total, and nothing shows who was paid.",
+        "ko": "영수증은 원장 합계와 같지만 누가 받았는지 보여 주는 기록이 없습니다."
+      },
+      "input": "inputs/payout-close-v1/missing.json",
+      "input_sha256": "ad2c277aab27b7d3d72de0dc11433eacb9b6a194dcdef27af61a0456179ff562",
+      "expected": "expected/payout-close-v1/missing.json",
+      "expected_sha256": "2602ae839480def0351244b8e73bd466304cf68e9330e92f20077291d16abc71",
+      "label": {
+        "verdict": "INCONCLUSIVE",
+        "reason_codes": [
+          "MISSING_MERCHANT_ALLOCATION"
+        ],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": null
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": null
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/one-receipt-all-agree",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "One receipt, every merchant agrees",
+        "ko": "영수증 한 건, 가맹점 금액 모두 일치"
+      },
+      "story": {
+        "en": "A refund of 10 is deducted from merchant A in the same batch. Both payouts match the ledger.",
+        "ko": "가맹점 A의 환불 10이 같은 배치에서 차감됐고, 두 가맹점의 지급액이 원장과 같습니다."
+      },
+      "input": "inputs/payout-close-v2/one-receipt-all-agree.json",
+      "input_sha256": "3c53729aa4eea209ced5922b80a4c3c7f6427587f8380b6f9df9547e9cef3304",
+      "expected": "expected/payout-close-v2/one-receipt-all-agree.json",
+      "expected_sha256": "71615a0fd819719348fb31c4013405f90e971e8e6a0fd2106d9a89dd6d509944",
+      "label": {
+        "verdict": "FIXTURE_MATCH",
+        "reason_codes": [],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/refund-in-next-batch",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Refund for an earlier sale, deducted in this batch",
+        "ko": "지난 배치 판매의 환불을 이번 배치에서 차감"
+      },
+      "story": {
+        "en": "Merchant A's sale of 50 was paid out in batch-01. Its refund of 10 was approved later and belongs to batch-02. The export mixes rows of both batches.",
+        "ko": "가맹점 A의 판매 50은 batch-01에서 이미 지급됐습니다. 나중에 승인된 환불 10은 batch-02에 속합니다. 내보내기 파일에는 두 배치의 행이 섞여 있습니다."
+      },
+      "input": "inputs/payout-close-v2/refund-in-next-batch.json",
+      "input_sha256": "aa4dc6db84c9d45ff8bd39fb306cbebc21bbbb03a31719ff95cb88536919cfe7",
+      "expected": "expected/payout-close-v2/refund-in-next-batch.json",
+      "expected_sha256": "f532dadb446468913a27dba40d406570a810e1011dd5c06c9f4ef8440cd54148",
+      "label": {
+        "verdict": "FIXTURE_MATCH",
+        "reason_codes": [],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/split-across-receipts",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "One merchant paid in two parts from two receipts",
+        "ko": "한 가맹점을 영수증 두 건으로 나눠 지급"
+      },
+      "story": {
+        "en": "Merchant A receives 60 from the first receipt and 30 from the second.",
+        "ko": "가맹점 A가 첫 번째 영수증에서 60, 두 번째 영수증에서 30을 받습니다."
+      },
+      "input": "inputs/payout-close-v2/split-across-receipts.json",
+      "input_sha256": "00114287b1c6fa5269aa9b3755a6127adbd9487818be00c0d9ea1ddb45f2ea97",
+      "expected": "expected/payout-close-v2/split-across-receipts.json",
+      "expected_sha256": "120bc107d3c67c568b92e734fcf2b1eac391430bfdf0928fcae3d37f160a2604",
+      "label": {
+        "verdict": "FIXTURE_MATCH",
+        "reason_codes": [],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/exact-duplicate-rows",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Export repeats rows word for word",
+        "ko": "내보내기 파일에 똑같은 행이 반복"
+      },
+      "story": {
+        "en": "The receipt, the refund and one payout each appear twice. Counting them twice would raise a false alarm.",
+        "ko": "영수증, 환불, 지급 행이 하나씩 두 번 나옵니다. 두 번 세면 정상 배치를 막게 됩니다."
+      },
+      "input": "inputs/payout-close-v2/exact-duplicate-rows.json",
+      "input_sha256": "56b17f1a1cfcc80e7e915e1135ec702e38e981f159532146b33d67c818444071",
+      "expected": "expected/payout-close-v2/exact-duplicate-rows.json",
+      "expected_sha256": "58036fcf208b1d1d5d47f84a38b78cefd93906d22220dab06c6b5a4a3dae9f4f",
+      "label": {
+        "verdict": "FIXTURE_MATCH",
+        "reason_codes": [
+          "EXACT_DUPLICATE_IGNORED"
+        ],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/fees-netted",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Fees deducted before payout",
+        "ko": "수수료를 뺀 뒤 지급"
+      },
+      "story": {
+        "en": "A fee of 1.5 per merchant lowers what they are owed to 88.5 and 98.5.",
+        "ko": "가맹점마다 수수료 1.5를 빼서 받을 금액이 88.5와 98.5가 됩니다."
+      },
+      "input": "inputs/payout-close-v2/fees-netted.json",
+      "input_sha256": "5ed5520cf54ffb5383862417575c8e7ed1c8c062abe12226affd26f6ea32e412",
+      "expected": "expected/payout-close-v2/fees-netted.json",
+      "expected_sha256": "87353ac1f154d4c1c30a3a047fb02320febaf7e00e3dd89dab5eb653e303cee6",
+      "label": {
+        "verdict": "FIXTURE_MATCH",
+        "reason_codes": [],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "88500000",
+            "allocated_minor": "88500000"
+          },
+          "merchant-B": {
+            "expected_minor": "98500000",
+            "allocated_minor": "98500000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/nothing-to-pay-merchant",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Merchant with nothing left to pay",
+        "ko": "지급할 금액이 남지 않은 가맹점"
+      },
+      "story": {
+        "en": "Merchant C sold 10 and refunded 10. It has no payout row, and none is needed.",
+        "ko": "가맹점 C는 10을 팔고 10을 환불했습니다. 지급 행이 없는 것이 정상입니다."
+      },
+      "input": "inputs/payout-close-v2/nothing-to-pay-merchant.json",
+      "input_sha256": "bbcda0b6f592bed4d35fc50fa46656ccda92cfaf907d89b921b68c61107ee585",
+      "expected": "expected/payout-close-v2/nothing-to-pay-merchant.json",
+      "expected_sha256": "78d5d2ba07e7c7ebb25814c9a0cf239037add26dac354f4065434cf64fb3d2f9",
+      "label": {
+        "verdict": "FIXTURE_MATCH",
+        "reason_codes": [],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          },
+          "merchant-C": {
+            "expected_minor": "0",
+            "allocated_minor": "0"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/other-batch-noise",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Faulty rows that belong to another batch",
+        "ko": "다른 배치에 속한 잘못된 행"
+      },
+      "story": {
+        "en": "The export also holds batch-01 rows without an ID, repeated and contradicting, and an observation of an unrelated receipt. None of it concerns batch-02.",
+        "ko": "내보내기 파일에 식별자가 없거나 반복되거나 서로 어긋나는 batch-01의 행과, 관계없는 영수증의 관측 기록이 들어 있습니다. batch-02와는 상관이 없습니다."
+      },
+      "input": "inputs/payout-close-v2/other-batch-noise.json",
+      "input_sha256": "6f31a3dfba0662116b1df02c80e510076ae85697d1a9171191b219daf60393fa",
+      "expected": "expected/payout-close-v2/other-batch-noise.json",
+      "expected_sha256": "ef500c5c610d1d2d654c03d320b61da2c6577348ab38191250e7a54cc8e25fdd",
+      "label": {
+        "verdict": "FIXTURE_MATCH",
+        "reason_codes": [],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/second-observer-still-pending",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Two observers, one of them behind",
+        "ko": "관측자 두 곳 가운데 한 곳이 아직 대기"
+      },
+      "story": {
+        "en": "One independent observer has confirmed the receipt. Another sees the same receipt, still pending.",
+        "ko": "독립 관측자 한 곳이 영수증을 확정으로 봤습니다. 다른 한 곳은 같은 영수증을 아직 대기로 보고 있습니다."
+      },
+      "input": "inputs/payout-close-v2/second-observer-still-pending.json",
+      "input_sha256": "2a0732f061db37b333182f626dcf16b00393406b6b45d4f72d87645f66b6842f",
+      "expected": "expected/payout-close-v2/second-observer-still-pending.json",
+      "expected_sha256": "a2d04eb180a8751801552e2278b2683d9dc8cfa5e27f904c210e9f6d13661825",
+      "label": {
+        "verdict": "FIXTURE_MATCH",
+        "reason_codes": [],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/refund-charged-to-wrong-merchant",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Merchant A's refund deducted from merchant B",
+        "ko": "가맹점 A의 환불을 가맹점 B에서 차감"
+      },
+      "story": {
+        "en": "A is overpaid by 10 and B is short by 10. The receipt still equals the ledger total.",
+        "ko": "A는 10을 더 받고 B는 10을 덜 받았습니다. 영수증 금액은 원장 합계와 여전히 같습니다."
+      },
+      "input": "inputs/payout-close-v2/refund-charged-to-wrong-merchant.json",
+      "input_sha256": "49243b6074151854ed1d2ee2238cc3edfad1b706d5ed91cad7276ca008da5bd1",
+      "expected": "expected/payout-close-v2/refund-charged-to-wrong-merchant.json",
+      "expected_sha256": "d93b442a8340ecc7791ceef14db9cf36741addce0cf6b06d78a688f269b52f02",
+      "label": {
+        "verdict": "BLOCK",
+        "reason_codes": [
+          "MERCHANT_ALLOCATION_MISMATCH"
+        ],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "100000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "90000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/refund-not-deducted",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Refund never deducted",
+        "ko": "차감되지 않은 환불"
+      },
+      "story": {
+        "en": "Merchant A is paid its full 100 although 10 was refunded. The receipt of 200 covers it, so nobody is short.",
+        "ko": "10을 환불했는데도 가맹점 A에 100이 그대로 지급됐습니다. 영수증이 200이라 덜 받은 곳은 없습니다."
+      },
+      "input": "inputs/payout-close-v2/refund-not-deducted.json",
+      "input_sha256": "1b579afe5b8785034615eaaccf3fcd687f44c123867fbc8fb2e7ce82d9b3f258",
+      "expected": "expected/payout-close-v2/refund-not-deducted.json",
+      "expected_sha256": "e289b64858ebf8e1948d4fa7c52c3485cb0fa20680bf1aea931dd22ea67c5c88",
+      "label": {
+        "verdict": "BLOCK",
+        "reason_codes": [
+          "MERCHANT_ALLOCATION_MISMATCH"
+        ],
+        "total_only_check": "MISMATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "100000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/refund-left-in-closed-batch",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Refund deducted now but booked to the closed batch",
+        "ko": "이번에 차감한 환불이 원장에는 지난 배치로 기록"
+      },
+      "story": {
+        "en": "The ledger still lists the refund under batch-01, so this batch owes merchant A 100. The payout deducted it anyway.",
+        "ko": "원장에는 환불이 batch-01로 남아 있어 이번 배치에서 A가 받을 금액은 100입니다. 실제 지급에서는 환불이 차감됐습니다."
+      },
+      "input": "inputs/payout-close-v2/refund-left-in-closed-batch.json",
+      "input_sha256": "1d3a7cccfdaffbe0f6a46b888565305534434a3ae89b5f68ef3c430b4146e491",
+      "expected": "expected/payout-close-v2/refund-left-in-closed-batch.json",
+      "expected_sha256": "f4be0cff190004c50fa63592da0a13b12dd7efd0c57f15db830fc9cc36f20681",
+      "label": {
+        "verdict": "BLOCK",
+        "reason_codes": [
+          "MERCHANT_ALLOCATION_MISMATCH"
+        ],
+        "total_only_check": "MISMATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "100000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/one-unit-swap-large-amounts",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "One-unit swap in 18-decimal amounts",
+        "ko": "소수 18자리 금액에서 최소 단위 1이 뒤바뀜"
+      },
+      "story": {
+        "en": "Merchant A is short by the smallest unit and merchant B is over by it. Floating-point arithmetic cannot see the difference.",
+        "ko": "가맹점 A가 최소 단위 1만큼 덜 받고 B가 그만큼 더 받았습니다. 부동소수점 계산으로는 이 차이가 보이지 않습니다."
+      },
+      "input": "inputs/payout-close-v2/one-unit-swap-large-amounts.json",
+      "input_sha256": "f97f02e4bf7d97abc86ed8822f45298c41bff2f0fcc5db5e0fb009484c8a29e0",
+      "expected": "expected/payout-close-v2/one-unit-swap-large-amounts.json",
+      "expected_sha256": "8ee8ef59402ad10905d2815c8abf5157cce01aca8d6a5476cdebbd0b7fdf2438",
+      "label": {
+        "verdict": "BLOCK",
+        "reason_codes": [
+          "MERCHANT_ALLOCATION_MISMATCH"
+        ],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "1234567890123456789012345",
+            "allocated_minor": "1234567890123456789012344"
+          },
+          "merchant-B": {
+            "expected_minor": "2345678901234567890123456",
+            "allocated_minor": "2345678901234567890123457"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/conflicting-payout-id",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "One payout ID with two amounts",
+        "ko": "지급 번호 하나에 금액이 둘"
+      },
+      "story": {
+        "en": "The statement lists A-payout-1 as 90 and as 80. Neither can be trusted, so merchant A's total is unknown.",
+        "ko": "명세에 A-payout-1이 90으로도, 80으로도 나옵니다. 어느 쪽도 믿을 수 없어 가맹점 A의 지급액을 정할 수 없습니다."
+      },
+      "input": "inputs/payout-close-v2/conflicting-payout-id.json",
+      "input_sha256": "7ea3010a230eae73a68dc734604855d030d50ce7b13c7eefcd0131a038f4abe5",
+      "expected": "expected/payout-close-v2/conflicting-payout-id.json",
+      "expected_sha256": "4ad6311da1d3cbac9062a98b6f403f15f9371025714ae33edb1aec776bff144a",
+      "label": {
+        "verdict": "BLOCK",
+        "reason_codes": [
+          "CONFLICTING_RECORD"
+        ],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": null
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/payout-claimed-in-two-batches",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Same payout used to close two batches",
+        "ko": "지급 한 건으로 두 배치를 마감"
+      },
+      "story": {
+        "en": "A-payout-1 appears under batch-01 and again under batch-02. One transfer cannot settle both.",
+        "ko": "A-payout-1이 batch-01에도, batch-02에도 나옵니다. 이체 한 건으로 두 배치를 정산할 수는 없습니다."
+      },
+      "input": "inputs/payout-close-v2/payout-claimed-in-two-batches.json",
+      "input_sha256": "18fe11ceca9ee37b8c61b61226669bc31ed093cadab80fcf5edb3993e549f529",
+      "expected": "expected/payout-close-v2/payout-claimed-in-two-batches.json",
+      "expected_sha256": "7d29ea3285bf1c07fe6c4c7bbcb785675633bbd2c7ec2a79d02a2579b412193f",
+      "label": {
+        "verdict": "BLOCK",
+        "reason_codes": [
+          "CONFLICTING_RECORD"
+        ],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": null
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/conflicting-refund-id",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "One refund ID with two amounts",
+        "ko": "환불 번호 하나에 금액이 둘"
+      },
+      "story": {
+        "en": "The ledger lists A-refund-1 as 10 and as 12, so what merchant A is owed cannot be stated.",
+        "ko": "원장에 A-refund-1이 10으로도, 12로도 나옵니다. 가맹점 A가 받을 금액을 정할 수 없습니다."
+      },
+      "input": "inputs/payout-close-v2/conflicting-refund-id.json",
+      "input_sha256": "68c8adecf53bccc7fa2155c197031576e7a3fbd3127f73a48454b9f403858acc",
+      "expected": "expected/payout-close-v2/conflicting-refund-id.json",
+      "expected_sha256": "a1597266d020eee482abfc561c50b9cf696c5850ee11576b7d0e404f80616b25",
+      "label": {
+        "verdict": "BLOCK",
+        "reason_codes": [
+          "CONFLICTING_RECORD"
+        ],
+        "total_only_check": "NOT_COMPARABLE",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": null,
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/conflicting-receipt",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "One receipt reference with two amounts",
+        "ko": "영수증 번호 하나에 금액이 둘"
+      },
+      "story": {
+        "en": "The operator's export lists the same receipt as 190 and as 180.",
+        "ko": "운영사 내보내기 파일에 같은 영수증이 190으로도, 180으로도 나옵니다."
+      },
+      "input": "inputs/payout-close-v2/conflicting-receipt.json",
+      "input_sha256": "bf84ff2591006f93e4e7c98b78148ed94803ab7cb5a52cb897b397d1fbf10726",
+      "expected": "expected/payout-close-v2/conflicting-receipt.json",
+      "expected_sha256": "a57ef347b4e2cb3684c583817ec698e3790840962b7d7e23798cf246f875ac47",
+      "label": {
+        "verdict": "BLOCK",
+        "reason_codes": [
+          "CONFLICTING_RECORD"
+        ],
+        "total_only_check": "NOT_COMPARABLE",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/payout-in-other-asset",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Payout row in another stablecoin",
+        "ko": "다른 스테이블코인으로 적힌 지급 행"
+      },
+      "story": {
+        "en": "Merchant A's payout of 90 is recorded in USDT while the batch settles in USDC. The numbers are equal, the assets are not.",
+        "ko": "배치는 USDC로 정산하는데 가맹점 A의 지급 90은 USDT로 적혀 있습니다. 숫자는 같고 자산은 다릅니다."
+      },
+      "input": "inputs/payout-close-v2/payout-in-other-asset.json",
+      "input_sha256": "c8be515cc3c4474dca05fd931d16b330420f37c1d705dab032349a59acb7aae2",
+      "expected": "expected/payout-close-v2/payout-in-other-asset.json",
+      "expected_sha256": "55584f9f3e059f98991a4736640746319055c52cb1b04ad3d35a115d6355af97",
+      "label": {
+        "verdict": "BLOCK",
+        "reason_codes": [
+          "ASSET_OR_SCALE_MISMATCH"
+        ],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": null
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/payout-in-other-scale",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Payout row with another decimal scale",
+        "ko": "소수 자릿수가 다른 지급 행"
+      },
+      "story": {
+        "en": "Merchant A's payout is recorded as 9000 at scale 2. It reads as 90.00 on a screen, but its unit is not the unit of the batch.",
+        "ko": "가맹점 A의 지급이 소수 2자리 기준 9000으로 적혀 있습니다. 화면에는 90.00으로 보이지만 배치의 단위와 다릅니다."
+      },
+      "input": "inputs/payout-close-v2/payout-in-other-scale.json",
+      "input_sha256": "e03cd728cd4226b742f7c271d0de99d8eb41916ca6a62120b17d27a3c881d0a8",
+      "expected": "expected/payout-close-v2/payout-in-other-scale.json",
+      "expected_sha256": "7eed1dc01ac99761baa9781b2ef62a77a436ccef12e3902fe86576b81dda8f5d",
+      "label": {
+        "verdict": "BLOCK",
+        "reason_codes": [
+          "ASSET_OR_SCALE_MISMATCH"
+        ],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": null
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/sale-in-other-asset",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Sale booked in another asset",
+        "ko": "다른 자산으로 기록된 판매"
+      },
+      "story": {
+        "en": "One of merchant A's sales is booked in JPY. No exchange rate is given, so none is assumed.",
+        "ko": "가맹점 A의 판매 한 건이 JPY로 기록돼 있습니다. 환율이 주어지지 않아 환산하지 않습니다."
+      },
+      "input": "inputs/payout-close-v2/sale-in-other-asset.json",
+      "input_sha256": "d40b15fc9fbf061dfc55cede361330a1835bed227b42bc1155269b7eef46a599",
+      "expected": "expected/payout-close-v2/sale-in-other-asset.json",
+      "expected_sha256": "aad6c6062f045a3c27675e606cfd3fb6e05b62d053ddc76cb7e230ade5cac833",
+      "label": {
+        "verdict": "BLOCK",
+        "reason_codes": [
+          "ASSET_OR_SCALE_MISMATCH"
+        ],
+        "total_only_check": "NOT_COMPARABLE",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": null,
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/receipt-in-other-asset",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Receipt in another stablecoin",
+        "ko": "다른 스테이블코인으로 된 영수증"
+      },
+      "story": {
+        "en": "The receipt and its observation are in USDT. Every merchant amount is in USDC.",
+        "ko": "영수증과 관측 기록은 USDT이고 가맹점 금액은 모두 USDC입니다."
+      },
+      "input": "inputs/payout-close-v2/receipt-in-other-asset.json",
+      "input_sha256": "faef62bda32234e166210b0d3144609396288eef71d05ac4bd8b658ffe93c0cf",
+      "expected": "expected/payout-close-v2/receipt-in-other-asset.json",
+      "expected_sha256": "789285f0e14dc41fb678853ab880b576a860265e995c1ecd2bc361f0d3b2b4a7",
+      "label": {
+        "verdict": "BLOCK",
+        "reason_codes": [
+          "ASSET_OR_SCALE_MISMATCH"
+        ],
+        "total_only_check": "NOT_COMPARABLE",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/receipt-on-other-network",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Receipt on another network",
+        "ko": "다른 네트워크에 있는 영수증"
+      },
+      "story": {
+        "en": "The amount is right and an observer confirms it, but on a network this batch does not settle on.",
+        "ko": "금액이 맞고 관측자도 확인했지만, 이 배치가 정산하는 네트워크가 아닌 곳에 있습니다."
+      },
+      "input": "inputs/payout-close-v2/receipt-on-other-network.json",
+      "input_sha256": "22cae02a659e1ab4319bc24993c29dc1e1792ee6cd1562aa36687b182f60e855",
+      "expected": "expected/payout-close-v2/receipt-on-other-network.json",
+      "expected_sha256": "de7484b7e26339b65bd63123dc2e59d12d44461e99521cbcce31b9e401b2a44d",
+      "label": {
+        "verdict": "BLOCK",
+        "reason_codes": [
+          "NETWORK_REF_MISMATCH"
+        ],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/receipt-observation-conflict",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Observer saw a different amount",
+        "ko": "관측자가 본 금액이 다름"
+      },
+      "story": {
+        "en": "The operator reports 190. The independent observer saw 180.",
+        "ko": "운영사는 190이라고 보고했고 독립 관측자는 180을 봤습니다."
+      },
+      "input": "inputs/payout-close-v2/receipt-observation-conflict.json",
+      "input_sha256": "71324732d0d47e4541c51745490930459f35212b82a7df1e1ac6b5deb8148028",
+      "expected": "expected/payout-close-v2/receipt-observation-conflict.json",
+      "expected_sha256": "d2f3b1b4f607ca93565dcd05d1a00c80184d546bb2f3ee74e82b7c2fd580710d",
+      "label": {
+        "verdict": "BLOCK",
+        "reason_codes": [
+          "RECEIPT_OBSERVATION_CONFLICT"
+        ],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/observers-disagree",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Two independent observers disagree",
+        "ko": "독립 관측자 두 곳의 내용이 다름"
+      },
+      "story": {
+        "en": "One observer confirms 190 as reported. The other saw 180.",
+        "ko": "한 곳은 보고된 대로 190을 확인했고 다른 곳은 180을 봤습니다."
+      },
+      "input": "inputs/payout-close-v2/observers-disagree.json",
+      "input_sha256": "9b261915294156e815fac79b9ef0b6d353986ec2e744549650af034e751bb3e5",
+      "expected": "expected/payout-close-v2/observers-disagree.json",
+      "expected_sha256": "0335b02add627ef6b830181fdb82425b5c18bce98095547c7d027985e2a15f15",
+      "label": {
+        "verdict": "BLOCK",
+        "reason_codes": [
+          "RECEIPT_OBSERVATION_CONFLICT"
+        ],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/observed-on-other-network",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Observer saw the receipt on another network",
+        "ko": "관측자가 다른 네트워크에서 본 영수증"
+      },
+      "story": {
+        "en": "The operator reports the receipt on the agreed network. The observer saw the same amount somewhere else.",
+        "ko": "운영사는 약정한 네트워크의 영수증이라고 보고했습니다. 관측자는 같은 금액을 다른 네트워크에서 봤습니다."
+      },
+      "input": "inputs/payout-close-v2/observed-on-other-network.json",
+      "input_sha256": "9e9e1fd4a01d3871c7439ab3e19f9074bcce025dc789714f499a45d5ff148f0e",
+      "expected": "expected/payout-close-v2/observed-on-other-network.json",
+      "expected_sha256": "6a46a2a68c120ae76f2ba4ddeb50889ee1cc1c14d41ed1ab99613d7edcb54c54",
+      "label": {
+        "verdict": "BLOCK",
+        "reason_codes": [
+          "RECEIPT_OBSERVATION_CONFLICT"
+        ],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/payout-cites-unknown-receipt",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Payout cites a receipt nobody listed",
+        "ko": "목록에 없는 영수증을 가리키는 지급"
+      },
+      "story": {
+        "en": "Merchant A's payout points to synthetic-unlisted-90. The listed receipt is left with 90 unexplained.",
+        "ko": "가맹점 A의 지급이 synthetic-unlisted-90을 가리킵니다. 목록에 있는 영수증에는 설명되지 않는 90이 남습니다."
+      },
+      "input": "inputs/payout-close-v2/payout-cites-unknown-receipt.json",
+      "input_sha256": "788722add7c7b369c48d1c21709ceb214bde20b27e04d22c9910b599316ab8f2",
+      "expected": "expected/payout-close-v2/payout-cites-unknown-receipt.json",
+      "expected_sha256": "efaf1a047caa50d8eb6dbcec9b1e942d5231b9358e35c3a32c31d9ad2da32234",
+      "label": {
+        "verdict": "BLOCK",
+        "reason_codes": [
+          "RECEIPT_NOT_FULLY_ALLOCATED",
+          "UNKNOWN_RECEIPT"
+        ],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/payout-to-unknown-merchant",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Payout to a merchant outside the ledger",
+        "ko": "원장에 없는 가맹점에 지급"
+      },
+      "story": {
+        "en": "Merchant B's 100 went to merchant C, who has no sales in this batch.",
+        "ko": "가맹점 B가 받을 100이 이 배치에 판매가 없는 가맹점 C에게 갔습니다."
+      },
+      "input": "inputs/payout-close-v2/payout-to-unknown-merchant.json",
+      "input_sha256": "662568b0ad2580306f9b778ec3c02521ed4c388be1e1e2d96a5a1b791b60507c",
+      "expected": "expected/payout-close-v2/payout-to-unknown-merchant.json",
+      "expected_sha256": "0fa52214e1687372eea42440894049cae64e7a0c2bc90089ab73b31c72e350fa",
+      "label": {
+        "verdict": "BLOCK",
+        "reason_codes": [
+          "MISSING_MERCHANT_ALLOCATION",
+          "UNKNOWN_MERCHANT"
+        ],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "0"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/receipt-over-allocated",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Payouts exceed the receipt",
+        "ko": "지급 합계가 영수증보다 큼"
+      },
+      "story": {
+        "en": "Both merchants are shown as paid in full, 190 in all, from a receipt of 180.",
+        "ko": "두 가맹점 모두 전액, 합계 190을 받은 것으로 나오지만 영수증은 180입니다."
+      },
+      "input": "inputs/payout-close-v2/receipt-over-allocated.json",
+      "input_sha256": "b82f025ea63b541689f84f534c73f6f215fb32a7872e621f5e0961f2a221ebd7",
+      "expected": "expected/payout-close-v2/receipt-over-allocated.json",
+      "expected_sha256": "e2b114d643be864b36eeaf3fa36d0c491efd2445899e7306346641e7d86a9e3f",
+      "label": {
+        "verdict": "BLOCK",
+        "reason_codes": [
+          "RECEIPT_OVER_ALLOCATED"
+        ],
+        "total_only_check": "MISMATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/refund-exceeds-sales",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Merchant refunded more than it sold",
+        "ko": "판매보다 환불이 많은 가맹점"
+      },
+      "story": {
+        "en": "Merchant A sold 10 and refunded 30. Moving the remaining 20 to a later batch needs a rule that this version does not define.",
+        "ko": "가맹점 A는 10을 팔고 30을 환불했습니다. 남은 20을 다음 배치로 넘기는 규칙은 이 버전에서 다루지 않습니다."
+      },
+      "input": "inputs/payout-close-v2/refund-exceeds-sales.json",
+      "input_sha256": "f8c24f8454abd48a9e78085adacd8e1194315b8fc85213908488b41e463a4d4c",
+      "expected": "expected/payout-close-v2/refund-exceeds-sales.json",
+      "expected_sha256": "7c3200f02d19dcc36a9308490c052f7c2ec83d8147bba57dd22359b2d40d1de9",
+      "label": {
+        "verdict": "BLOCK",
+        "reason_codes": [
+          "NEGATIVE_EXPECTED_AMOUNT"
+        ],
+        "total_only_check": "MISMATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "-20000000",
+            "allocated_minor": "0"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/second-split-missing",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Second part of a split payout has no row",
+        "ko": "나눠 지급한 두 번째 행이 없음"
+      },
+      "story": {
+        "en": "Merchant A is owed 90 and the statement shows 60. The second receipt of 30 is not allocated to anyone.",
+        "ko": "가맹점 A가 받을 금액은 90인데 명세에는 60만 있습니다. 두 번째 영수증 30은 누구에게도 배분되지 않았습니다."
+      },
+      "input": "inputs/payout-close-v2/second-split-missing.json",
+      "input_sha256": "73d8015d00e843f8cf31f2e60d4d71e89ea7a300f622470c4ceaf7a222874a0a",
+      "expected": "expected/payout-close-v2/second-split-missing.json",
+      "expected_sha256": "736fbe82df33a204f8dd10b4acd24630fe2f5374c5a10310e06ec4169038baed",
+      "label": {
+        "verdict": "BLOCK",
+        "reason_codes": [
+          "MERCHANT_ALLOCATION_MISMATCH",
+          "RECEIPT_NOT_FULLY_ALLOCATED"
+        ],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "60000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/no-payout-rows",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Money moved, payout statement absent",
+        "ko": "돈은 움직였지만 지급 명세가 없음"
+      },
+      "story": {
+        "en": "The receipt is confirmed, but nothing shows who was paid.",
+        "ko": "영수증은 확인됐지만 누가 받았는지 보여 주는 기록이 없습니다."
+      },
+      "input": "inputs/payout-close-v2/no-payout-rows.json",
+      "input_sha256": "f7046f9e52b083886e0b99ba79287d131f946becc0983d824aa70cc629b76b96",
+      "expected": "expected/payout-close-v2/no-payout-rows.json",
+      "expected_sha256": "37f15db72d8278ec472745bab0366adb9d7841aa154a7323eca6e3c74a9af94d",
+      "label": {
+        "verdict": "INCONCLUSIVE",
+        "reason_codes": [
+          "MISSING_MERCHANT_ALLOCATION",
+          "RECEIPT_NOT_FULLY_ALLOCATED"
+        ],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "0"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "0"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/one-merchant-missing",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Payout row of one merchant absent",
+        "ko": "가맹점 한 곳의 지급 행이 없음"
+      },
+      "story": {
+        "en": "Merchant A matches. Merchant B has no payout row and the receipt has 100 unexplained.",
+        "ko": "가맹점 A는 맞습니다. 가맹점 B는 지급 행이 없고 영수증에 설명되지 않는 100이 남습니다."
+      },
+      "input": "inputs/payout-close-v2/one-merchant-missing.json",
+      "input_sha256": "f07e4a5fa367f22d8e90c8f2483bead7263a02924277653b99622258460bbb45",
+      "expected": "expected/payout-close-v2/one-merchant-missing.json",
+      "expected_sha256": "123ea8395f7631ebac904800a46feec28b06a146295d76f25ad7631ee56f2c42",
+      "label": {
+        "verdict": "INCONCLUSIVE",
+        "reason_codes": [
+          "MISSING_MERCHANT_ALLOCATION",
+          "RECEIPT_NOT_FULLY_ALLOCATED"
+        ],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "0"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/payout-without-id",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Payout row without an ID",
+        "ko": "식별자가 없는 지급 행"
+      },
+      "story": {
+        "en": "Merchant B's payout looks right, but without an ID it cannot be told apart from a repeat.",
+        "ko": "가맹점 B의 지급은 맞아 보이지만 식별자가 없어 반복된 행인지 구분할 수 없습니다."
+      },
+      "input": "inputs/payout-close-v2/payout-without-id.json",
+      "input_sha256": "6450a39ff26d1532cfc324034e38c87928caaf90b097524e9830c0413d48ed1c",
+      "expected": "expected/payout-close-v2/payout-without-id.json",
+      "expected_sha256": "f0f2b745ba6138a870ed37b4904af8d33be720765af1b046d203878dcbe66f20",
+      "label": {
+        "verdict": "INCONCLUSIVE",
+        "reason_codes": [
+          "MISSING_SOURCE_ID"
+        ],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": null
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/sale-without-id",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Sale without an ID",
+        "ko": "식별자가 없는 판매 행"
+      },
+      "story": {
+        "en": "Merchant B's sale has no ID, so what B is owed cannot be stated.",
+        "ko": "가맹점 B의 판매에 식별자가 없어 B가 받을 금액을 정할 수 없습니다."
+      },
+      "input": "inputs/payout-close-v2/sale-without-id.json",
+      "input_sha256": "cf4334d618157141a0689bad689b52df3fc028654a055461ca71990304a23665",
+      "expected": "expected/payout-close-v2/sale-without-id.json",
+      "expected_sha256": "22d8a6900f9066cb458e193acebac17d5d730460795d2d53e97a34d7096cb2af",
+      "label": {
+        "verdict": "INCONCLUSIVE",
+        "reason_codes": [
+          "MISSING_SOURCE_ID"
+        ],
+        "total_only_check": "NOT_COMPARABLE",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": null,
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/receipt-not-observed",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Receipt known only from the operator",
+        "ko": "운영사 기록에만 있는 영수증"
+      },
+      "story": {
+        "en": "All amounts agree, but nobody except the operator has seen the receipt.",
+        "ko": "금액은 모두 맞지만 운영사 말고는 영수증을 확인한 곳이 없습니다."
+      },
+      "input": "inputs/payout-close-v2/receipt-not-observed.json",
+      "input_sha256": "7a713d5efc096d3a443832badf895b3dd5ba6afff46ffff387aa2859dcc8bef1",
+      "expected": "expected/payout-close-v2/receipt-not-observed.json",
+      "expected_sha256": "4d9882c35fb91b50e544016084eeaab275ae09e9d920712c547f1a91b0e248fc",
+      "label": {
+        "verdict": "INCONCLUSIVE",
+        "reason_codes": [
+          "MISSING_INDEPENDENT_OBSERVATION"
+        ],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/receipt-self-attested",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Operator confirms its own receipt",
+        "ko": "운영사가 자기 영수증을 직접 확인"
+      },
+      "story": {
+        "en": "The only observation comes from the operator that reports the receipt.",
+        "ko": "관측 기록이 영수증을 보고한 운영사 자신의 것뿐입니다."
+      },
+      "input": "inputs/payout-close-v2/receipt-self-attested.json",
+      "input_sha256": "73007109aba17849f5995230da9307b6aa9f96bdea78346a43ec04398ae9bd20",
+      "expected": "expected/payout-close-v2/receipt-self-attested.json",
+      "expected_sha256": "adca0ddcd7d25aea7984d660d935c603e3eb6fc3e995aff729f216dd1e65c334",
+      "label": {
+        "verdict": "INCONCLUSIVE",
+        "reason_codes": [
+          "MISSING_INDEPENDENT_OBSERVATION"
+        ],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/receipt-pending",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Receipt seen but not confirmed",
+        "ko": "관측됐지만 확정 전인 영수증"
+      },
+      "story": {
+        "en": "An independent observer sees the receipt, still pending.",
+        "ko": "독립 관측자가 영수증을 봤지만 아직 대기 상태입니다."
+      },
+      "input": "inputs/payout-close-v2/receipt-pending.json",
+      "input_sha256": "5133cb12f3ef65261959882f80cff5449e6d8300517229a57b297c54afecce56",
+      "expected": "expected/payout-close-v2/receipt-pending.json",
+      "expected_sha256": "277afe83505b96aebfe1522942702cc30f098a7d821179ef91b29b4eda8efeb7",
+      "label": {
+        "verdict": "INCONCLUSIVE",
+        "reason_codes": [
+          "RECEIPT_NOT_CONFIRMED"
+        ],
+        "total_only_check": "MATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/receipt-remainder",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Receipt larger than what is owed",
+        "ko": "지급할 금액보다 큰 영수증"
+      },
+      "story": {
+        "en": "Both merchants are paid exactly. The receipt carries another 10 that no row explains.",
+        "ko": "두 가맹점은 정확히 받았습니다. 영수증에는 어느 행으로도 설명되지 않는 10이 더 있습니다."
+      },
+      "input": "inputs/payout-close-v2/receipt-remainder.json",
+      "input_sha256": "d3c122143ab2f6a52624f6eb745a2e57c3e270367a04d8616a3085afed57f153",
+      "expected": "expected/payout-close-v2/receipt-remainder.json",
+      "expected_sha256": "e2951656b808ed12f9d8d076a1fa46f3be93fc39d78f402ffd6f9f9ad067182a",
+      "label": {
+        "verdict": "INCONCLUSIVE",
+        "reason_codes": [
+          "RECEIPT_NOT_FULLY_ALLOCATED"
+        ],
+        "total_only_check": "MISMATCH",
+        "merchants": {
+          "merchant-A": {
+            "expected_minor": "90000000",
+            "allocated_minor": "90000000"
+          },
+          "merchant-B": {
+            "expected_minor": "100000000",
+            "allocated_minor": "100000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "payout-close-v2/wrong-batch-selected",
+      "contract": "payout-close-fixture/v2",
+      "kind": "report",
+      "title": {
+        "en": "Batch with no ledger rows",
+        "ko": "원장 행이 하나도 없는 배치"
+      },
+      "story": {
+        "en": "The check runs for batch-03, but every row belongs to batch-02. An empty comparison must not pass as a clean close.",
+        "ko": "batch-03을 검사하는데 모든 행이 batch-02에 속합니다. 비교할 것이 없는 상태를 정상 마감으로 처리하면 안 됩니다."
+      },
+      "input": "inputs/payout-close-v2/wrong-batch-selected.json",
+      "input_sha256": "e55e745fbc54c89745734e2f18829aff5b00c786c661f8c7827118fbacb2fa93",
+      "expected": "expected/payout-close-v2/wrong-batch-selected.json",
+      "expected_sha256": "48b83efb9e6277c944db3a9ae1c8fc4aee63c0c6ee707c63878f022fa3f0fb45",
+      "label": {
+        "verdict": "INCONCLUSIVE",
+        "reason_codes": [
+          "EMPTY_BATCH",
+          "RECEIPT_NOT_FULLY_ALLOCATED"
+        ],
+        "total_only_check": "MISMATCH",
+        "merchants": {}
+      }
+    },
+    {
+      "id": "rejected/order-v1/repeated-order-id",
+      "contract": "settlement-evidence/v1",
+      "kind": "reject",
+      "title": {
+        "en": "Order listed twice",
+        "ko": "같은 주문이 두 번"
+      },
+      "input": "inputs/rejected/order-v1/repeated-order-id.json",
+      "input_sha256": "0593e64d876025bce4b746121f4b5a185ce0b21924b0452c5925016de663e1c8"
+    },
+    {
+      "id": "rejected/order-v1/payout-from-the-ledger",
+      "contract": "settlement-evidence/v1",
+      "kind": "reject",
+      "title": {
+        "en": "Payout record that comes from the ledger",
+        "ko": "원장에서 나온 지급 기록"
+      },
+      "input": "inputs/rejected/order-v1/payout-from-the-ledger.json",
+      "input_sha256": "58cdf09050b86f9622864e6af8ef2d6ab5ec49b4beb32cb0c1416807f6486446"
+    },
+    {
+      "id": "rejected/order-v1/receipt-with-an-amount",
+      "contract": "settlement-evidence/v1",
+      "kind": "reject",
+      "title": {
+        "en": "Receipt record that carries an amount",
+        "ko": "금액이 적힌 영수증 기록"
+      },
+      "input": "inputs/rejected/order-v1/receipt-with-an-amount.json",
+      "input_sha256": "36061a1c95856427e7882a4ba8d2a61646aaab00c4cb63138407220e24bf1763"
+    },
+    {
+      "id": "rejected/payout-close-v1/repeated-merchant-row",
+      "contract": "payout-close-fixture/v1",
+      "kind": "reject",
+      "title": {
+        "en": "Merchant listed twice in the allocation",
+        "ko": "배분에 같은 가맹점이 두 번"
+      },
+      "input": "inputs/rejected/payout-close-v1/repeated-merchant-row.json",
+      "input_sha256": "c07b45ab75992d28f756f2d2ec91e31abad866a4327d04e0040a9cf37a9e3406"
+    },
+    {
+      "id": "rejected/payout-close-v1/not-marked-synthetic",
+      "contract": "payout-close-fixture/v1",
+      "kind": "reject",
+      "title": {
+        "en": "Document not marked as synthetic",
+        "ko": "합성 데이터 표시가 없는 문서"
+      },
+      "input": "inputs/rejected/payout-close-v1/not-marked-synthetic.json",
+      "input_sha256": "d0422683baa6ffe2073b20f3867c8736e9743914728200001592eb6aac4be481"
+    },
+    {
+      "id": "rejected/payout-close-v2/amount-with-decimal-point",
+      "contract": "payout-close-fixture/v2",
+      "kind": "reject",
+      "title": {
+        "en": "Amount written as 90.5",
+        "ko": "소수점이 든 금액 90.5"
+      },
+      "input": "inputs/rejected/payout-close-v2/amount-with-decimal-point.json",
+      "input_sha256": "77a0c566a43d9b17e9129df1f6244306fb43282a4be06c04baae677ed862cab4"
+    },
+    {
+      "id": "rejected/payout-close-v2/amount-as-json-number",
+      "contract": "payout-close-fixture/v2",
+      "kind": "reject",
+      "title": {
+        "en": "Amount written as a JSON number",
+        "ko": "문자열이 아닌 숫자로 적은 금액"
+      },
+      "input": "inputs/rejected/payout-close-v2/amount-as-json-number.json",
+      "input_sha256": "6e858e5131a58f649d4ca4b0f833b0362d687173c5c4aec97ade5dde6c43dc80"
+    },
+    {
+      "id": "rejected/payout-close-v2/amount-with-leading-zero",
+      "contract": "payout-close-fixture/v2",
+      "kind": "reject",
+      "title": {
+        "en": "Amount with a leading zero",
+        "ko": "앞에 0이 붙은 금액"
+      },
+      "input": "inputs/rejected/payout-close-v2/amount-with-leading-zero.json",
+      "input_sha256": "baa5ef03cbee8f6b0d491372ad4e5b81e4eb675eaabab197c7c5456ed364dc21"
+    },
+    {
+      "id": "rejected/payout-close-v2/amount-negative",
+      "contract": "payout-close-fixture/v2",
+      "kind": "reject",
+      "title": {
+        "en": "Negative amount",
+        "ko": "음수 금액"
+      },
+      "input": "inputs/rejected/payout-close-v2/amount-negative.json",
+      "input_sha256": "e4c8b32c41931ea90c4b2a31c93e3b45bf3b1ddc92ee37f11576bdf1e24a1d40"
+    },
+    {
+      "id": "rejected/payout-close-v2/amount-too-long",
+      "contract": "payout-close-fixture/v2",
+      "kind": "reject",
+      "title": {
+        "en": "Amount with 39 digits",
+        "ko": "39자리 금액"
+      },
+      "input": "inputs/rejected/payout-close-v2/amount-too-long.json",
+      "input_sha256": "ffd1fe8c7fe09cc0f6da6a9f4629dfd480611792fb9f0a968aebd700b3048813"
+    },
+    {
+      "id": "rejected/payout-close-v2/scale-out-of-range",
+      "contract": "payout-close-fixture/v2",
+      "kind": "reject",
+      "title": {
+        "en": "Scale of 19",
+        "ko": "소수 19자리"
+      },
+      "input": "inputs/rejected/payout-close-v2/scale-out-of-range.json",
+      "input_sha256": "634535ba3099e52ff0ae6ec71cba2dc050fecfbd2cb47353fb48bb07011efa32"
+    },
+    {
+      "id": "rejected/payout-close-v2/asset-in-lower-case",
+      "contract": "payout-close-fixture/v2",
+      "kind": "reject",
+      "title": {
+        "en": "Asset code in lower case",
+        "ko": "소문자 자산 코드"
+      },
+      "input": "inputs/rejected/payout-close-v2/asset-in-lower-case.json",
+      "input_sha256": "81c6f553f1fd9027e0566c4764baac1b8a8fae4b8daafb702c4359f2c16bb0c2"
+    },
+    {
+      "id": "rejected/payout-close-v2/real-network-name",
+      "contract": "payout-close-fixture/v2",
+      "kind": "reject",
+      "title": {
+        "en": "Real chain identifier instead of a fixture name",
+        "ko": "픽스처 이름 대신 실제 체인 식별자"
+      },
+      "input": "inputs/rejected/payout-close-v2/real-network-name.json",
+      "input_sha256": "202ef285efbaa09d8275ba844a8b09d47fb4e1473f0f87c5ab7c0ed03cc2102c"
+    },
+    {
+      "id": "rejected/payout-close-v2/not-marked-synthetic",
+      "contract": "payout-close-fixture/v2",
+      "kind": "reject",
+      "title": {
+        "en": "Document not marked as synthetic",
+        "ko": "합성 데이터 표시가 없는 문서"
+      },
+      "input": "inputs/rejected/payout-close-v2/not-marked-synthetic.json",
+      "input_sha256": "a7a7b844f2c3995e3f7f680096c207f159d71dae87a17a83a42672218fd2a4e2"
+    },
+    {
+      "id": "rejected/payout-close-v2/unknown-ledger-kind",
+      "contract": "payout-close-fixture/v2",
+      "kind": "reject",
+      "title": {
+        "en": "Ledger row of an undefined kind",
+        "ko": "정의되지 않은 원장 종류"
+      },
+      "input": "inputs/rejected/payout-close-v2/unknown-ledger-kind.json",
+      "input_sha256": "959210221afc007bec14194ec727073a546eb9a5c766a2eb5ba16789b40553a5"
+    },
+    {
+      "id": "rejected/payout-close-v2/unknown-field",
+      "contract": "payout-close-fixture/v2",
+      "kind": "reject",
+      "title": {
+        "en": "Row with a field the contract does not define",
+        "ko": "규격에 없는 항목이 든 행"
+      },
+      "input": "inputs/rejected/payout-close-v2/unknown-field.json",
+      "input_sha256": "aa75aeef3719abadd9d275d6b1aec6c1f39fe6f7cb51f057f97d53f08f20d8f4"
+    },
+    {
+      "id": "rejected/payout-close-v2/missing-field",
+      "contract": "payout-close-fixture/v2",
+      "kind": "reject",
+      "title": {
+        "en": "Ledger row without a batch",
+        "ko": "배치가 빠진 원장 행"
+      },
+      "input": "inputs/rejected/payout-close-v2/missing-field.json",
+      "input_sha256": "259d25f13cd28f17321ad1a7880be73b6bd1410aef0d9aabced799bf52f51cae"
+    },
+    {
+      "id": "rejected/payout-close-v2/no-receipt",
+      "contract": "payout-close-fixture/v2",
+      "kind": "reject",
+      "title": {
+        "en": "Document without any receipt",
+        "ko": "영수증이 하나도 없는 문서"
+      },
+      "input": "inputs/rejected/payout-close-v2/no-receipt.json",
+      "input_sha256": "3e25f4211ffd8ac1b51f0ca12d54dae1bb2501f55d254e20560c515388b5b581"
+    }
+  ]
+}

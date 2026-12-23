@@ -1,0 +1,47 @@
+{
+  "asset": "USDC",
+  "batch_ref": "batch-02",
+  "case_id": "refund-exceeds-sales",
+  "exact_duplicates_ignored": 0,
+  "expected_total_minor": "80000000",
+  "findings": [
+    {
+      "code": "NEGATIVE_EXPECTED_AMOUNT",
+      "ref": "merchant-A",
+      "subject": "merchant"
+    }
+  ],
+  "merchant_aware_check": "BLOCK",
+  "merchants": [
+    {
+      "allocated_minor": "0",
+      "difference_minor": "-20000000",
+      "expected_minor": "-20000000",
+      "merchant_ref": "merchant-A"
+    },
+    {
+      "allocated_minor": "100000000",
+      "difference_minor": "0",
+      "expected_minor": "100000000",
+      "merchant_ref": "merchant-B"
+    }
+  ],
+  "production_authorization": false,
+  "reason_codes": [
+    "NEGATIVE_EXPECTED_AMOUNT"
+  ],
+  "receipt_authentication": "NOT_PERFORMED",
+  "receipt_total_minor": "100000000",
+  "receipts": [
+    {
+      "allocated_minor": "100000000",
+      "amount_minor": "100000000",
+      "observation": "CONFIRMED",
+      "receipt_ref": "synthetic-omnibus-100",
+      "unallocated_minor": "0"
+    }
+  ],
+  "scale": 6,
+  "schema": "payout-close-report/v2",
+  "total_only_check": "MISMATCH"
+}

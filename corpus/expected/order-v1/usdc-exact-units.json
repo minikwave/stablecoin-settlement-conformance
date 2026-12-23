@@ -1,0 +1,60 @@
+{
+  "canonicalization": "restricted deterministic JSON v1 (not RFC8785)",
+  "exact_duplicates_ignored": 0,
+  "input_sha256": "83aa75391b06a5708c04d47fc436c70017177b14cb591908737c80b44e85db6e",
+  "note": "Arithmetic comparison only; no source authentication or final settlement.",
+  "orders": [
+    {
+      "asset": "USDC",
+      "components_minor": {
+        "charge": "1234567",
+        "fee": "20000",
+        "payout": "1214566",
+        "refund": "1"
+      },
+      "difference_display": "0.000000",
+      "difference_minor": "0",
+      "expected_display": "1.214566",
+      "expected_minor": "1214566",
+      "finality": "NOT_ESTABLISHED",
+      "fixture_anchor_status": "ABSENT",
+      "fixture_receipt_status": "ABSENT",
+      "observed_display": "1.214566",
+      "observed_minor": "1214566",
+      "order_id": "e",
+      "payout_status": "STATEMENT_PRESENT_UNVERIFIED",
+      "reasons": [
+        "NO_FIXTURE_RECEIPT"
+      ],
+      "scale": 6,
+      "source_refs": [
+        {
+          "id": "e:charge",
+          "kind": "charge",
+          "source": "order_ledger"
+        },
+        {
+          "id": "e:fee",
+          "kind": "fee",
+          "source": "order_ledger"
+        },
+        {
+          "id": "e:payout",
+          "kind": "payout",
+          "source": "payout_statement"
+        },
+        {
+          "id": "e:refund",
+          "kind": "refund",
+          "source": "order_ledger"
+        }
+      ],
+      "status": "ARITHMETIC_MATCH"
+    }
+  ],
+  "payment_authorization": false,
+  "report_sha256": "79e35eaf15f010b86f3323e6db973039044fd404628d9a6fe49ee15509580713",
+  "schema": "settlement-evidence/v1/report",
+  "synthetic": true,
+  "unresolved_records": []
+}

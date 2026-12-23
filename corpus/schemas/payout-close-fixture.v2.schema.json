@@ -1,0 +1,272 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:settlement-conformance:payout-close-fixture:v2",
+  "title": "Payout close v2, input",
+  "description": "Receipts, independent observations, merchant ledger and payout statement for one batch. The rules are in docs/PAYOUT_CLOSE_V2.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "synthetic",
+    "case_id",
+    "close",
+    "receipts",
+    "observations",
+    "ledger",
+    "payouts"
+  ],
+  "properties": {
+    "schema": {
+      "const": "payout-close-fixture/v2"
+    },
+    "synthetic": {
+      "const": true
+    },
+    "case_id": {
+      "$ref": "#/$defs/id"
+    },
+    "close": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "batch_ref",
+        "operator_ref",
+        "network_ref",
+        "asset",
+        "scale"
+      ],
+      "properties": {
+        "batch_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "operator_ref": {
+          "$ref": "#/$defs/id"
+        },
+        "network_ref": {
+          "$ref": "#/$defs/network"
+        },
+        "asset": {
+          "$ref": "#/$defs/asset"
+        },
+        "scale": {
+          "$ref": "#/$defs/scale"
+        }
+      }
+    },
+    "receipts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "receipt_ref",
+          "network_ref",
+          "asset",
+          "scale",
+          "amount_minor"
+        ],
+        "properties": {
+          "receipt_ref": {
+            "$ref": "#/$defs/id"
+          },
+          "network_ref": {
+            "$ref": "#/$defs/network"
+          },
+          "asset": {
+            "$ref": "#/$defs/asset"
+          },
+          "scale": {
+            "$ref": "#/$defs/scale"
+          },
+          "amount_minor": {
+            "$ref": "#/$defs/amount"
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "observer_ref",
+          "receipt_ref",
+          "network_ref",
+          "asset",
+          "scale",
+          "amount_minor",
+          "state"
+        ],
+        "properties": {
+          "observer_ref": {
+            "$ref": "#/$defs/id"
+          },
+          "receipt_ref": {
+            "$ref": "#/$defs/id"
+          },
+          "network_ref": {
+            "$ref": "#/$defs/network"
+          },
+          "asset": {
+            "$ref": "#/$defs/asset"
+          },
+          "scale": {
+            "$ref": "#/$defs/scale"
+          },
+          "amount_minor": {
+            "$ref": "#/$defs/amount"
+          },
+          "state": {
+            "enum": [
+              "confirmed",
+              "pending"
+            ]
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 500
+    },
+    "ledger": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "merchant_ref",
+          "batch_ref",
+          "kind",
+          "asset",
+          "scale",
+          "amount_minor"
+        ],
+        "properties": {
+          "source_id": {
+            "$ref": "#/$defs/nullable_id"
+          },
+          "merchant_ref": {
+            "$ref": "#/$defs/id"
+          },
+          "batch_ref": {
+            "$ref": "#/$defs/id"
+          },
+          "kind": {
+            "enum": [
+              "charge",
+              "refund",
+              "fee"
+            ]
+          },
+          "asset": {
+            "$ref": "#/$defs/asset"
+          },
+          "scale": {
+            "$ref": "#/$defs/scale"
+          },
+          "amount_minor": {
+            "$ref": "#/$defs/amount"
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 10000
+    },
+    "payouts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "merchant_ref",
+          "batch_ref",
+          "receipt_ref",
+          "asset",
+          "scale",
+          "amount_minor"
+        ],
+        "properties": {
+          "source_id": {
+            "$ref": "#/$defs/nullable_id"
+          },
+          "merchant_ref": {
+            "$ref": "#/$defs/id"
+          },
+          "batch_ref": {
+            "$ref": "#/$defs/id"
+          },
+          "receipt_ref": {
+            "$ref": "#/$defs/id"
+          },
+          "asset": {
+            "$ref": "#/$defs/asset"
+          },
+          "scale": {
+            "$ref": "#/$defs/scale"
+          },
+          "amount_minor": {
+            "$ref": "#/$defs/amount"
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 10000
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:/-]{1,128}$",
+      "not": {
+        "type": "string",
+        "pattern": "\\n"
+      }
+    },
+    "nullable_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Za-z0-9_.:/-]{1,128}$",
+      "not": {
+        "type": "string",
+        "pattern": "\\n"
+      }
+    },
+    "network": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,118}-fixture$",
+      "not": {
+        "type": "string",
+        "pattern": "\\n"
+      },
+      "description": "Fixture name only. Real chain identifiers are refused."
+    },
+    "asset": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{2,12}$",
+      "not": {
+        "type": "string",
+        "pattern": "\\n"
+      }
+    },
+    "scale": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18
+    },
+    "amount": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]{0,37})$",
+      "not": {
+        "type": "string",
+        "pattern": "\\n"
+      },
+      "description": "Count of the smallest unit, as a string."
+    }
+  }
+}

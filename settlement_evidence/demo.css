@@ -1,0 +1,398 @@
+/* Green-bar listing paper and the accountant's double rule under a total. */
+
+:root {
+  color-scheme: light;
+  --paper: #fff;
+  --bar: #e6f1e8;
+  --rule: #1d6a43;
+  --ink: #000;
+  --quiet: #4a5a51;
+  --match: #1d6a43;
+  --blocked: #a81e16;
+  --open: #7d5300;
+  --difference: #1a4d8c;
+  --slab: Rockwell, "Rockwell Nova", "Roboto Slab", "Sitka Heading", "DejaVu Serif", "Apple SD Gothic Neo",
+    "Malgun Gothic", "Noto Sans KR", serif;
+  --text: Seravek, "Gill Sans Nova", Ubuntu, Calibri, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR",
+    "DejaVu Sans", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.0625rem/1.55 var(--text);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+:lang(ko) {
+  word-break: keep-all;
+}
+
+.sheet {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 4rem;
+}
+
+a {
+  color: var(--rule);
+  text-underline-offset: 0.2em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--difference);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--slab);
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+h1 {
+  margin: 3rem 0 1rem;
+  font-size: clamp(2rem, 6.2vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  margin: 4.5rem 0 0.75rem;
+  font-size: clamp(1.4rem, 3.4vw, 1.9rem);
+  line-height: 1.2;
+}
+
+h3 {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 2.5rem 0 0.75rem;
+  font-size: 1.125rem;
+}
+
+p {
+  max-width: 62ch;
+  margin: 0 0 1rem;
+}
+
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.masthead strong {
+  font-family: var(--slab);
+}
+
+.lede {
+  font-size: 1.1875rem;
+}
+
+.notice {
+  color: var(--quiet);
+}
+
+/* --- the one table that carries the argument --- */
+
+.ledger {
+  width: 100%;
+  margin: 2rem 0 0;
+  border-collapse: collapse;
+  border-top: 4px solid var(--rule);
+  table-layout: fixed;
+}
+
+.ledger th,
+.ledger td {
+  padding: 0.6rem clamp(0.3rem, 1.5vw, 1rem);
+  text-align: right;
+}
+
+.ledger th:first-child {
+  width: 25%;
+  text-align: left;
+}
+
+.ledger thead th {
+  font-weight: 400;
+}
+
+.ledger tbody th {
+  font-weight: 400;
+}
+
+.ledger td {
+  font-size: clamp(1.25rem, 4.4vw, 2.25rem);
+  line-height: 1.2;
+}
+
+.ledger tr.band {
+  background: var(--bar);
+}
+
+.ledger .off {
+  color: var(--blocked);
+  font-weight: 700;
+}
+
+.ledger .none {
+  color: var(--open);
+  font-size: 1rem;
+}
+
+.ledger tr.total > * {
+  border-top: 8px double var(--rule);
+  font-weight: 700;
+}
+
+.ledger tr.words td {
+  font-size: 1rem;
+}
+
+.ledger tr.verdict td {
+  padding: 0;
+  font-size: clamp(0.875rem, 2.3vw, 1.125rem);
+  font-weight: 700;
+}
+
+.ledger .stamp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.45rem;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 4.25rem;
+  padding: 0.6rem clamp(0.3rem, 1.5vw, 1rem);
+  color: #fff;
+  background: var(--tone);
+}
+
+/* --- result marks: shape, word and colour together --- */
+
+.match {
+  --tone: var(--match);
+}
+.blocked {
+  --tone: var(--blocked);
+}
+.open-state {
+  --tone: var(--open);
+}
+.difference {
+  --tone: var(--difference);
+}
+
+.mark {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: square;
+}
+
+.tone {
+  color: var(--tone);
+}
+
+.states {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1.5rem;
+  margin: 1.5rem 0 0;
+}
+
+.states dt {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  font-weight: 700;
+}
+
+.states dd {
+  margin: 0.25rem 0 0;
+}
+
+/* --- cases --- */
+
+.cases {
+  border-top: 2px solid var(--rule);
+}
+
+details:nth-child(odd) {
+  background: var(--bar);
+}
+
+summary {
+  display: grid;
+  grid-template-columns: 1.5rem 1fr auto;
+  gap: 0.75rem;
+  align-items: start;
+  padding: 0.65rem 0.75rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::before {
+  content: "+";
+  font-weight: 700;
+  color: var(--rule);
+}
+
+details[open] > summary::before {
+  content: "\2212";
+}
+
+summary:hover .title {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.aside {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  color: var(--quiet);
+  white-space: nowrap;
+}
+
+.aside.missed {
+  color: var(--blocked);
+  font-weight: 700;
+}
+
+.aside.tone {
+  color: var(--tone);
+  font-weight: 700;
+}
+
+.body {
+  padding: 0 0.75rem 1.25rem 3rem;
+}
+
+.amounts {
+  margin: 0 0 1rem;
+  border-collapse: collapse;
+}
+
+.amounts th,
+.amounts td {
+  padding: 0.3rem 1.5rem 0.3rem 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.amounts th:first-child {
+  text-align: left;
+}
+
+.amounts th {
+  font-weight: 400;
+}
+
+.amounts thead th {
+  border-bottom: 1px solid var(--rule);
+  color: var(--quiet);
+}
+
+.amounts .off {
+  color: var(--blocked);
+  font-weight: 700;
+}
+
+.reasons {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.reasons li {
+  max-width: 66ch;
+  margin: 0 0 0.75rem;
+}
+
+.reasons code {
+  display: block;
+  font: 700 0.9375rem/1.5 var(--text);
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+}
+
+footer {
+  margin-top: 4.5rem;
+  border-top: 8px double var(--rule);
+}
+
+footer h2 {
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 40rem) {
+  .ledger th:first-child {
+    width: 24%;
+  }
+
+  .ledger td,
+  .ledger th {
+    line-height: 1.3;
+  }
+
+  .ledger thead th,
+  .ledger .none {
+    font-size: 0.9375rem;
+  }
+
+  .ledger .stamp {
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    min-height: 5.25rem;
+    text-align: right;
+    line-height: 1.2;
+  }
+
+  .ledger tr.verdict th,
+  .ledger tr.words th {
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+
+  summary {
+    grid-template-columns: 1rem 1fr;
+    gap: 0 0.75rem;
+  }
+
+  .aside {
+    grid-column: 2;
+  }
+
+  .body {
+    padding-left: 2.5rem;
+  }
+
+  .amounts th,
+  .amounts td {
+    padding-right: 0.9rem;
+  }
+}

@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:settlement-conformance:payout-close-report:v2",
+  "title": "Payout close v2, report",
+  "description": "Verdict for one batch. The rules are in docs/PAYOUT_CLOSE_V2.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "case_id",
+    "batch_ref",
+    "asset",
+    "scale",
+    "merchant_aware_check",
+    "total_only_check",
+    "reason_codes",
+    "findings",
+    "merchants",
+    "receipts",
+    "receipt_total_minor",
+    "expected_total_minor",
+    "exact_duplicates_ignored",
+    "receipt_authentication",
+    "production_authorization"
+  ],
+  "properties": {
+    "schema": {
+      "const": "payout-close-report/v2"
+    },
+    "case_id": {
+      "$ref": "#/$defs/id"
+    },
+    "batch_ref": {
+      "$ref": "#/$defs/id"
+    },
+    "asset": {
+      "$ref": "#/$defs/asset"
+    },
+    "scale": {
+      "$ref": "#/$defs/scale"
+    },
+    "merchant_aware_check": {
+      "enum": [
+        "FIXTURE_MATCH",
+        "BLOCK",
+        "INCONCLUSIVE"
+      ]
+    },
+    "total_only_check": {
+      "enum": [
+        "MATCH",
+        "MISMATCH",
+        "NOT_COMPARABLE"
+      ]
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/reason_code"
+      },
+      "uniqueItems": true
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "subject",
+          "ref"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/reason_code"
+          },
+          "subject": {
+            "enum": [
+              "receipt",
+              "ledger",
+              "payout",
+              "merchant"
+            ]
+          },
+          "ref": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      },
+      "uniqueItems": true
+    },
+    "merchants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "merchant_ref",
+          "expected_minor",
+          "allocated_minor",
+          "difference_minor"
+        ],
+        "properties": {
+          "merchant_ref": {
+            "$ref": "#/$defs/id"
+          },
+          "expected_minor": {
+            "$ref": "#/$defs/nullable_amount"
+          },
+          "allocated_minor": {
+            "$ref": "#/$defs/nullable_amount"
+          },
+          "difference_minor": {
+            "$ref": "#/$defs/nullable_amount"
+          }
+        }
+      }
+    },
+    "receipts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "receipt_ref",
+          "amount_minor",
+          "allocated_minor",
+          "unallocated_minor",
+          "observation"
+        ],
+        "properties": {
+          "receipt_ref": {
+            "$ref": "#/$defs/id"
+          },
+          "amount_minor": {
+            "$ref": "#/$defs/nullable_amount"
+          },
+          "allocated_minor": {
+            "$ref": "#/$defs/nullable_amount"
+          },
+          "unallocated_minor": {
+            "$ref": "#/$defs/nullable_amount"
+          },
+          "observation": {
+            "enum": [
+              "CONFIRMED",
+              "PENDING",
+              "CONFLICT",
+              "MISSING"
+            ]
+          }
+        }
+      }
+    },
+    "receipt_total_minor": {
+      "$ref": "#/$defs/nullable_amount"
+    },
+    "expected_total_minor": {
+      "$ref": "#/$defs/nullable_amount"
+    },
+    "exact_duplicates_ignored": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "receipt_authentication": {
+      "const": "NOT_PERFORMED"
+    },
+    "production_authorization": {
+      "const": false
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:/-]{1,128}$",
+      "not": {
+        "type": "string",
+        "pattern": "\\n"
+      }
+    },
+    "asset": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{2,12}$",
+      "not": {
+        "type": "string",
+        "pattern": "\\n"
+      }
+    },
+    "scale": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18
+    },
+    "nullable_amount": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^(0|-?[1-9][0-9]*)$",
+      "not": {
+        "type": "string",
+        "pattern": "\\n"
+      },
+      "description": "null when a dropped row makes the amount unknown."
+    },
+    "reason_code": {
+      "enum": [
+        "ASSET_OR_SCALE_MISMATCH",
+        "CONFLICTING_RECORD",
+        "EMPTY_BATCH",
+        "EXACT_DUPLICATE_IGNORED",
+        "MERCHANT_ALLOCATION_MISMATCH",
+        "MISSING_INDEPENDENT_OBSERVATION",
+        "MISSING_MERCHANT_ALLOCATION",
+        "MISSING_SOURCE_ID",
+        "NEGATIVE_EXPECTED_AMOUNT",
+        "NETWORK_REF_MISMATCH",
+        "RECEIPT_NOT_CONFIRMED",
+        "RECEIPT_NOT_FULLY_ALLOCATED",
+        "RECEIPT_OBSERVATION_CONFLICT",
+        "RECEIPT_OVER_ALLOCATED",
+        "UNKNOWN_MERCHANT",
+        "UNKNOWN_RECEIPT"
+      ]
+    }
+  }
+}

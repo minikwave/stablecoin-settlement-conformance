@@ -1,0 +1,364 @@
+{
+  "schema": "reason-code-registry/v1",
+  "effects": {
+    "block": "The records contradict each other. The verdict is BLOCK.",
+    "inconclusive": "The records are not enough to tell. The verdict is INCONCLUSIVE unless something blocks.",
+    "review": "The order needs a person. Its status is REVIEW.",
+    "difference": "The records are complete and the amounts differ. The status is DIFFERENCE.",
+    "info": "Worth knowing. The verdict does not change."
+  },
+  "codes": [
+    {
+      "code": "ADJUSTMENTS_EXCEED_CHARGE",
+      "effects": {"settlement-evidence/v1": "review"},
+      "meaning": {
+        "en": "Refunds and fees add up to more than the sale.",
+        "ko": "환불과 수수료의 합이 판매액보다 큽니다."
+      },
+      "check_first": {
+        "en": "Look for a refund that belongs to another order.",
+        "ko": "다른 주문의 환불이 섞였는지 확인합니다."
+      }
+    },
+    {
+      "code": "ALLOCATION_RECEIPT_MISMATCH",
+      "effects": {"payout-close-fixture/v1": "block"},
+      "meaning": {
+        "en": "An allocation row cites a receipt other than the one under test.",
+        "ko": "배분 행이 검사 대상과 다른 영수증을 가리킵니다."
+      },
+      "check_first": {
+        "en": "Compare the receipt reference in the allocation with the receipt itself.",
+        "ko": "배분 행의 영수증 번호를 영수증 원본과 맞춰 봅니다."
+      }
+    },
+    {
+      "code": "ALLOCATION_TOTAL_MISMATCH",
+      "effects": {"payout-close-fixture/v1": "block"},
+      "meaning": {
+        "en": "The allocation rows do not add up to the receipt.",
+        "ko": "배분 금액의 합이 영수증 금액과 다릅니다."
+      },
+      "check_first": {
+        "en": "Look for a missing or repeated allocation row.",
+        "ko": "빠지거나 반복된 배분 행을 찾습니다."
+      }
+    },
+    {
+      "code": "ANCHOR_WITHOUT_RECEIPT",
+      "effects": {"settlement-evidence/v1": "review"},
+      "meaning": {
+        "en": "An anchor record is present, but the receipt it should follow is absent.",
+        "ko": "앵커 기록은 있는데 그보다 먼저 있어야 할 영수증 기록이 없습니다."
+      },
+      "check_first": {
+        "en": "Find the receipt record before relying on the anchor.",
+        "ko": "앵커를 근거로 쓰기 전에 영수증 기록부터 찾습니다."
+      }
+    },
+    {
+      "code": "ASSET_OR_SCALE_MISMATCH",
+      "effects": {"settlement-evidence/v1": "review", "payout-close-fixture/v2": "block"},
+      "subjects": ["receipt", "ledger", "payout"],
+      "meaning": {
+        "en": "A record uses another asset or another decimal scale. No conversion is assumed.",
+        "ko": "기록의 자산이나 소수 자릿수가 다릅니다. 환산은 추정하지 않습니다."
+      },
+      "check_first": {
+        "en": "Check the token identity and its decimals at the source.",
+        "ko": "원천에서 토큰 종류와 소수 자릿수를 확인합니다."
+      }
+    },
+    {
+      "code": "CONFLICTING_RECORD",
+      "effects": {"settlement-evidence/v1": "review", "payout-close-fixture/v2": "block"},
+      "subjects": ["receipt", "ledger", "payout"],
+      "meaning": {
+        "en": "Two records share one identity and say different things.",
+        "ko": "같은 식별자를 가진 두 기록의 내용이 서로 다릅니다."
+      },
+      "check_first": {
+        "en": "Ask the source system which version is right. Do not pick one.",
+        "ko": "어느 쪽이 맞는지 원천 시스템에 확인합니다. 임의로 고르지 않습니다."
+      }
+    },
+    {
+      "code": "EMPTY_BATCH",
+      "effects": {"payout-close-fixture/v2": "inconclusive"},
+      "subjects": ["ledger"],
+      "meaning": {
+        "en": "No ledger row names this batch, so there was nothing to compare.",
+        "ko": "이 배치에 속한 원장 행이 없어 비교할 대상이 없습니다."
+      },
+      "check_first": {
+        "en": "Check that the right batch was selected and the export covers it.",
+        "ko": "배치를 바르게 골랐는지, 내보내기 범위에 그 배치가 들어 있는지 확인합니다."
+      }
+    },
+    {
+      "code": "EXACT_DUPLICATE_IGNORED",
+      "effects": {"settlement-evidence/v1": "info", "payout-close-fixture/v2": "info"},
+      "subjects": ["receipt", "ledger", "payout"],
+      "meaning": {
+        "en": "A record was repeated word for word and counted once.",
+        "ko": "똑같은 기록이 반복되어 한 번만 셌습니다."
+      },
+      "check_first": {
+        "en": "Nothing to do for this batch. Check the export if it keeps happening.",
+        "ko": "이 배치에서 할 일은 없습니다. 자주 생기면 내보내기 과정을 확인합니다."
+      }
+    },
+    {
+      "code": "MERCHANT_ALLOCATION_MISMATCH",
+      "effects": {"payout-close-fixture/v1": "block", "payout-close-fixture/v2": "block"},
+      "subjects": ["merchant"],
+      "meaning": {
+        "en": "A merchant was paid more or less than the batch owes it.",
+        "ko": "가맹점이 받은 금액이 이 배치에서 받아야 할 금액과 다릅니다."
+      },
+      "check_first": {
+        "en": "Look for another merchant with the opposite difference. A deduction may have landed on the wrong one.",
+        "ko": "차액이 반대인 가맹점이 있는지 찾습니다. 차감이 다른 가맹점에 적용됐을 수 있습니다."
+      }
+    },
+    {
+      "code": "MISSING_CHARGE",
+      "effects": {"settlement-evidence/v1": "review"},
+      "meaning": {
+        "en": "The order has no usable sale record.",
+        "ko": "주문에 쓸 수 있는 판매 기록이 없습니다."
+      },
+      "check_first": {
+        "en": "Export the ledger again for this order.",
+        "ko": "이 주문의 원장을 다시 내보냅니다."
+      }
+    },
+    {
+      "code": "MISSING_INDEPENDENT_OBSERVATION",
+      "effects": {"payout-close-fixture/v2": "inconclusive"},
+      "subjects": ["receipt"],
+      "meaning": {
+        "en": "Nobody except the operator has seen the receipt.",
+        "ko": "운영사 말고는 이 영수증을 확인한 곳이 없습니다."
+      },
+      "check_first": {
+        "en": "Get an observation from a source the operator does not control.",
+        "ko": "운영사가 관리하지 않는 곳의 관측 기록을 받습니다."
+      }
+    },
+    {
+      "code": "MISSING_MERCHANT_ALLOCATION",
+      "effects": {"payout-close-fixture/v1": "inconclusive", "payout-close-fixture/v2": "inconclusive"},
+      "subjects": ["merchant"],
+      "meaning": {
+        "en": "A merchant is owed money and no payout row names it.",
+        "ko": "받을 금액이 있는 가맹점인데 지급 행이 없습니다."
+      },
+      "check_first": {
+        "en": "Ask for the full payout statement before calling it unpaid.",
+        "ko": "미지급으로 보기 전에 지급 명세 전체를 받습니다."
+      }
+    },
+    {
+      "code": "MISSING_PAYOUT_STATEMENT",
+      "effects": {"settlement-evidence/v1": "review"},
+      "meaning": {
+        "en": "No usable payout statement record names the order.",
+        "ko": "주문에 연결된 쓸 수 있는 지급 명세가 없습니다."
+      },
+      "check_first": {
+        "en": "Get the payout statement. A receipt or an anchor cannot replace it.",
+        "ko": "지급 명세를 받습니다. 영수증이나 앵커로는 대신할 수 없습니다."
+      }
+    },
+    {
+      "code": "MISSING_SOURCE_ID",
+      "effects": {"settlement-evidence/v1": "review", "payout-close-fixture/v2": "inconclusive"},
+      "subjects": ["ledger", "payout"],
+      "meaning": {
+        "en": "A record has no ID, so it cannot be told apart from a repeat.",
+        "ko": "기록에 식별자가 없어 반복된 기록인지 구분할 수 없습니다."
+      },
+      "check_first": {
+        "en": "Export the record again with its ID.",
+        "ko": "식별자를 포함해 다시 내보냅니다."
+      }
+    },
+    {
+      "code": "MULTIPLE_CHARGES",
+      "effects": {"settlement-evidence/v1": "review"},
+      "meaning": {
+        "en": "The order has more than one sale record.",
+        "ko": "한 주문에 판매 기록이 두 건 이상입니다."
+      },
+      "check_first": {
+        "en": "Check whether the customer was charged twice.",
+        "ko": "이중 결제가 있었는지 확인합니다."
+      }
+    },
+    {
+      "code": "NEGATIVE_EXPECTED_AMOUNT",
+      "effects": {"payout-close-fixture/v1": "block", "payout-close-fixture/v2": "block"},
+      "subjects": ["merchant"],
+      "meaning": {
+        "en": "Refunds and fees exceed the merchant's sales in this batch.",
+        "ko": "이 배치에서 가맹점의 환불과 수수료가 판매액을 넘습니다."
+      },
+      "check_first": {
+        "en": "Decide how the remaining debt is carried over before closing.",
+        "ko": "마감 전에 남은 금액을 어떻게 이월할지 정합니다."
+      }
+    },
+    {
+      "code": "NETWORK_REF_MISMATCH",
+      "effects": {"payout-close-fixture/v2": "block"},
+      "subjects": ["receipt"],
+      "meaning": {
+        "en": "The receipt is on a network this batch does not settle on.",
+        "ko": "영수증이 이 배치의 정산 네트워크와 다른 네트워크에 있습니다."
+      },
+      "check_first": {
+        "en": "Compare the chain and the token contract with the settlement agreement.",
+        "ko": "체인과 토큰 컨트랙트를 정산 약정과 맞춰 봅니다."
+      }
+    },
+    {
+      "code": "NO_FIXTURE_RECEIPT",
+      "effects": {"settlement-evidence/v1": "info"},
+      "meaning": {
+        "en": "No receipt record was supplied for the order.",
+        "ko": "주문의 영수증 기록이 입력에 없습니다."
+      },
+      "check_first": {
+        "en": "Nothing to do for the arithmetic. Supply the receipt if you need the full trail.",
+        "ko": "산술 비교에는 영향이 없습니다. 전체 이력이 필요하면 영수증을 더합니다."
+      }
+    },
+    {
+      "code": "OMNIBUS_TOTAL_MISMATCH",
+      "effects": {"payout-close-fixture/v1": "block"},
+      "meaning": {
+        "en": "What all merchants are owed does not add up to the receipt.",
+        "ko": "가맹점들이 받을 금액의 합이 영수증 금액과 다릅니다."
+      },
+      "check_first": {
+        "en": "Check whether a refund or a sale is booked to another batch.",
+        "ko": "환불이나 판매가 다른 배치에 잡혔는지 확인합니다."
+      }
+    },
+    {
+      "code": "PAYOUT_DIFFERENCE",
+      "effects": {"settlement-evidence/v1": "difference"},
+      "meaning": {
+        "en": "The payout differs from sale minus refunds minus fees.",
+        "ko": "지급액이 판매액에서 환불과 수수료를 뺀 금액과 다릅니다."
+      },
+      "check_first": {
+        "en": "Look for a second payout that has not arrived yet.",
+        "ko": "아직 도착하지 않은 두 번째 지급이 있는지 찾습니다."
+      }
+    },
+    {
+      "code": "RECEIPT_NOT_CONFIRMED",
+      "effects": {"payout-close-fixture/v2": "inconclusive"},
+      "subjects": ["receipt"],
+      "meaning": {
+        "en": "An independent observer sees the receipt, still pending.",
+        "ko": "독립 관측자가 영수증을 봤지만 아직 대기 상태입니다."
+      },
+      "check_first": {
+        "en": "Wait for confirmation and observe it again.",
+        "ko": "확정을 기다린 뒤 다시 관측합니다."
+      }
+    },
+    {
+      "code": "RECEIPT_NOT_FULLY_ALLOCATED",
+      "effects": {"payout-close-fixture/v2": "inconclusive"},
+      "subjects": ["receipt"],
+      "meaning": {
+        "en": "Part of the receipt is not explained by any payout row.",
+        "ko": "영수증 금액 가운데 지급 행으로 설명되지 않는 부분이 있습니다."
+      },
+      "check_first": {
+        "en": "Find the payout rows for the remainder.",
+        "ko": "남은 금액에 해당하는 지급 행을 찾습니다."
+      }
+    },
+    {
+      "code": "RECEIPT_OBSERVATION_CONFLICT",
+      "effects": {"payout-close-fixture/v2": "block"},
+      "subjects": ["receipt"],
+      "meaning": {
+        "en": "An independent observer saw something other than what the operator reports.",
+        "ko": "독립 관측 내용이 운영사가 보고한 영수증과 다릅니다."
+      },
+      "check_first": {
+        "en": "Trust neither side yet. Compare both with the original transaction.",
+        "ko": "어느 쪽도 바로 믿지 말고 두 기록을 원본 거래와 비교합니다."
+      }
+    },
+    {
+      "code": "RECEIPT_OVER_ALLOCATED",
+      "effects": {"payout-close-fixture/v2": "block"},
+      "subjects": ["receipt"],
+      "meaning": {
+        "en": "Payout rows claim more than the receipt holds.",
+        "ko": "지급 행의 합이 영수증 금액보다 큽니다."
+      },
+      "check_first": {
+        "en": "Look for a payout that another receipt funded.",
+        "ko": "다른 영수증에서 나간 지급이 섞였는지 찾습니다."
+      }
+    },
+    {
+      "code": "UNKNOWN_MERCHANT",
+      "effects": {"payout-close-fixture/v1": "block", "payout-close-fixture/v2": "block"},
+      "subjects": ["payout"],
+      "meaning": {
+        "en": "Money went to a merchant who has no ledger row in this batch.",
+        "ko": "이 배치의 원장에 없는 가맹점에 지급했습니다."
+      },
+      "check_first": {
+        "en": "Compare the payee with the merchant whose payout is missing.",
+        "ko": "지급 행이 빠진 가맹점이 있는지 받는 곳과 맞춰 봅니다."
+      }
+    },
+    {
+      "code": "UNKNOWN_RECEIPT",
+      "effects": {"payout-close-fixture/v2": "block"},
+      "subjects": ["payout"],
+      "meaning": {
+        "en": "A payout row cites a receipt that is not listed.",
+        "ko": "지급 행이 목록에 없는 영수증을 가리킵니다."
+      },
+      "check_first": {
+        "en": "Ask the operator for the cited receipt.",
+        "ko": "운영사에 해당 영수증을 요청합니다."
+      }
+    },
+    {
+      "code": "UNMATCHED_ORDER_REF",
+      "effects": {"settlement-evidence/v1": "review"},
+      "meaning": {
+        "en": "A record names an order that is not in the input.",
+        "ko": "기록이 입력에 없는 주문을 가리킵니다."
+      },
+      "check_first": {
+        "en": "Check the order reference and the export range.",
+        "ko": "주문 번호와 내보내기 범위를 확인합니다."
+      }
+    },
+    {
+      "code": "UNRESOLVED_INPUT_RECORDS",
+      "effects": {"settlement-evidence/v1": "review"},
+      "meaning": {
+        "en": "At least one record in the input could not be placed, so every order needs a look.",
+        "ko": "입력에 연결하지 못한 기록이 있어 모든 주문을 살펴봐야 합니다."
+      },
+      "check_first": {
+        "en": "Resolve the records listed under unresolved_records.",
+        "ko": "unresolved_records에 적힌 기록부터 해결합니다."
+      }
+    }
+  ]
+}

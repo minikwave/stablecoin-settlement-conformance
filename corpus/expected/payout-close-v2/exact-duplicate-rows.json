@@ -1,0 +1,57 @@
+{
+  "asset": "USDC",
+  "batch_ref": "batch-02",
+  "case_id": "exact-duplicate-rows",
+  "exact_duplicates_ignored": 3,
+  "expected_total_minor": "190000000",
+  "findings": [
+    {
+      "code": "EXACT_DUPLICATE_IGNORED",
+      "ref": "A-refund-1",
+      "subject": "ledger"
+    },
+    {
+      "code": "EXACT_DUPLICATE_IGNORED",
+      "ref": "A-payout-1",
+      "subject": "payout"
+    },
+    {
+      "code": "EXACT_DUPLICATE_IGNORED",
+      "ref": "synthetic-omnibus-190",
+      "subject": "receipt"
+    }
+  ],
+  "merchant_aware_check": "FIXTURE_MATCH",
+  "merchants": [
+    {
+      "allocated_minor": "90000000",
+      "difference_minor": "0",
+      "expected_minor": "90000000",
+      "merchant_ref": "merchant-A"
+    },
+    {
+      "allocated_minor": "100000000",
+      "difference_minor": "0",
+      "expected_minor": "100000000",
+      "merchant_ref": "merchant-B"
+    }
+  ],
+  "production_authorization": false,
+  "reason_codes": [
+    "EXACT_DUPLICATE_IGNORED"
+  ],
+  "receipt_authentication": "NOT_PERFORMED",
+  "receipt_total_minor": "190000000",
+  "receipts": [
+    {
+      "allocated_minor": "190000000",
+      "amount_minor": "190000000",
+      "observation": "CONFIRMED",
+      "receipt_ref": "synthetic-omnibus-190",
+      "unallocated_minor": "0"
+    }
+  ],
+  "scale": 6,
+  "schema": "payout-close-report/v2",
+  "total_only_check": "MATCH"
+}

@@ -1,0 +1,3 @@
+# The manifest records SHA-256 hashes, so line endings must not depend on the platform.
+* text=auto eol=lf
+*.json text eol=lf

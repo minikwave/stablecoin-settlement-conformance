@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:settlement-conformance:conformance-manifest:v1",
+  "title": "Conformance corpus manifest",
+  "description": "Every case of the corpus with file hashes. Paths are relative to the folder of this manifest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "corpus_version",
+    "synthetic",
+    "cases_sha256",
+    "cases"
+  ],
+  "properties": {
+    "schema": {
+      "const": "conformance-manifest/v1"
+    },
+    "corpus_version": {
+      "type": "string"
+    },
+    "synthetic": {
+      "const": true
+    },
+    "cases_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "contract",
+              "kind",
+              "title",
+              "story",
+              "input",
+              "input_sha256",
+              "expected",
+              "expected_sha256",
+              "label"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "contract": {
+                "enum": [
+                  "settlement-evidence/v1",
+                  "payout-close-fixture/v1",
+                  "payout-close-fixture/v2"
+                ]
+              },
+              "kind": {
+                "const": "report"
+              },
+              "title": {
+                "$ref": "#/$defs/text"
+              },
+              "story": {
+                "$ref": "#/$defs/text"
+              },
+              "input": {
+                "type": "string",
+                "pattern": "^[a-z0-9./-]+\\.json$",
+                "not": {
+                  "type": "string",
+                  "pattern": "\\n"
+                }
+              },
+              "input_sha256": {
+                "$ref": "#/$defs/sha256"
+              },
+              "expected": {
+                "type": "string",
+                "pattern": "^[a-z0-9./-]+\\.json$",
+                "not": {
+                  "type": "string",
+                  "pattern": "\\n"
+                }
+              },
+              "expected_sha256": {
+                "$ref": "#/$defs/sha256"
+              },
+              "label": {
+                "type": "object",
+                "description": "The answer decided from the rules and written separately from the oracle.",
+                "required": [
+                  "verdict"
+                ],
+                "properties": {
+                  "verdict": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "contract",
+              "kind",
+              "title",
+              "input",
+              "input_sha256"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "contract": {
+                "enum": [
+                  "settlement-evidence/v1",
+                  "payout-close-fixture/v1",
+                  "payout-close-fixture/v2"
+                ]
+              },
+              "kind": {
+                "const": "reject"
+              },
+              "title": {
+                "$ref": "#/$defs/text"
+              },
+              "input": {
+                "type": "string",
+                "pattern": "^[a-z0-9./-]+\\.json$",
+                "not": {
+                  "type": "string",
+                  "pattern": "\\n"
+                }
+              },
+              "input_sha256": {
+                "$ref": "#/$defs/sha256"
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "en",
+        "ko"
+      ],
+      "properties": {
+        "en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ko": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "not": {
+        "type": "string",
+        "pattern": "\\n"
+      }
+    }
+  }
+}

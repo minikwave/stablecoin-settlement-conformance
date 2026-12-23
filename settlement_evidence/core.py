@@ -1,113 +1,304 @@
-"""Deterministic, local read-only arithmetic comparison; never payment authorization."""
-import json, hashlib, re
+"""Order-level evidence comparison, plus the strict JSON helpers every contract shares.
+
+Every function here is pure: no clock, no network, no file access. The result is an
+arithmetic comparison of supplied records. It never authorizes a payment.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
 from collections import defaultdict
-V="settlement-evidence/v1"
-MAX_BYTES=2_000_000
-ID=re.compile(r"^[A-Za-z0-9_.:/-]{1,128}$")
-AMOUNT=re.compile(r"^(0|[1-9][0-9]{0,37})$")
-ASSET=re.compile(r"^[A-Z0-9]{2,12}$")
-SOURCES={"charge":"order_ledger","refund":"order_ledger","fee":"order_ledger",
-         "payout":"payout_statement","receipt":"paychain_fixture","anchor":"paychain_fixture"}
-class InputError(ValueError): pass
-def canonical(v):
-    return json.dumps(v,sort_keys=True,separators=(",",":"),ensure_ascii=True,allow_nan=False).encode()
-def digest(v): return hashlib.sha256(canonical(v)).hexdigest()
-def unique_pairs(pairs):
-    o={}
-    for k,v in pairs:
-        if k in o: raise InputError("duplicate JSON key")
-        o[k]=v
-    return o
-def decode(raw):
-    if len(raw)>MAX_BYTES: raise InputError("input too large")
-    try: return json.loads(raw,object_pairs_hook=unique_pairs,
-                           parse_constant=lambda _: (_ for _ in ()).throw(InputError("nonfinite")))
-    except (ValueError, UnicodeError, RecursionError) as e:
-        raise InputError("invalid JSON or duplicate keys") from None
-def shape(o,keys):
-    if not isinstance(o,dict) or set(o)!=set(keys): raise InputError("unexpected/missing fields")
-def ident(v,nullable=False):
-    if nullable and v is None: return
-    if not isinstance(v,str) or not ID.fullmatch(v): raise InputError("invalid ID")
-def money(asset,scale,amount):
-    if not isinstance(asset,str) or not ASSET.fullmatch(asset): raise InputError("invalid asset")
-    if type(scale) is not int or not 0<=scale<=18: raise InputError("invalid scale")
-    if not isinstance(amount,str) or not AMOUNT.fullmatch(amount): raise InputError("invalid amount string")
-def display(n,scale):
-    sign="-" if n<0 else "";s=str(abs(n)).zfill(scale+1)
-    return sign+(s if scale==0 else s[:-scale]+"."+s[-scale:])
-def reconcile(doc):
-    shape(doc,{"schema","synthetic","orders","records"})
-    if doc["schema"]!=V or type(doc["synthetic"]) is not bool:raise InputError("unsupported schema")
-    orders,records=doc["orders"],doc["records"]
-    if not isinstance(orders,list) or not 1<=len(orders)<=1000:raise InputError("order count")
-    if not isinstance(records,list) or len(records)>10000:raise InputError("record count")
-    for o in orders:
-        shape(o,{"id","asset","scale"});ident(o["id"]);money(o["asset"],o["scale"],"0")
-    if len({o["id"] for o in orders})!=len(orders):raise InputError("duplicate order ID")
-    for e in records:
-        shape(e,{"source","id","order_ref","kind","asset","scale","amount_minor"})
-        ident(e["source"]);ident(e["id"],True);ident(e["order_ref"],True)
-        k=e["kind"]
-        if not isinstance(k,str) or k not in SOURCES or e["source"]!=SOURCES[k]:raise InputError("invalid kind/source")
-        if k in ("receipt","anchor"):
-            if any(e[x] is not None for x in ("asset","scale","amount_minor")):raise InputError("fixture only; no amounts")
-        else:money(e["asset"],e["scale"],e["amount_minor"])
-    orders=sorted(orders,key=lambda o:o["id"]);records=sorted(records,key=canonical)
-    indexed={o["id"]:o for o in orders};groups=defaultdict(list);assigned=defaultdict(list)
-    flags=defaultdict(set);unresolved=[];duplicates=0
-    for e in records:
-        ref=e["order_ref"]
-        if ref not in indexed:unresolved.append({"source":e["source"],"id":e["id"],"reason":"UNMATCHED_ORDER_REF"})
-        if e["id"] is None:
-            if ref in indexed:flags[ref].add("MISSING_SOURCE_ID")
-            unresolved.append({"source":e["source"],"id":None,"reason":"MISSING_SOURCE_ID"});continue
-        groups[e["source"],e["id"]].append(e)
-    for key,g in sorted(groups.items()):
-        refs={e["order_ref"] for e in g if e["order_ref"] in indexed}
-        if len({canonical(e) for e in g})!=1:
-            for ref in refs:flags[ref].add("CONFLICTING_RECORD")
-            unresolved.append({"source":key[0],"id":key[1],"reason":"CONFLICTING_RECORD"});continue
-        e=g[0];ref=e["order_ref"]
-        if len(g)>1:
-            duplicates+=len(g)-1
-            if ref in indexed:flags[ref].add("EXACT_DUPLICATE_IGNORED")
-        if ref in indexed:assigned[ref].append(e)
-    reports=[]
-    for o in orders:
-        ref,asset,scale=o["id"],o["asset"],o["scale"]
-        sums=dict.fromkeys(("charge","refund","fee","payout"),0);counts=dict.fromkeys(sums,0)
-        receipt=anchor=False;source_refs=[];r=flags[ref]
-        for e in assigned[ref]:
-            k=e["kind"];source_refs.append({"source":e["source"],"id":e["id"],"kind":k})
-            if k=="receipt":receipt=True
-            elif k=="anchor":anchor=True
-            elif (e["asset"],e["scale"])!=(asset,scale):r.add("ASSET_OR_SCALE_MISMATCH")
-            else:sums[k]+=int(e["amount_minor"]);counts[k]+=1
-        if counts["charge"]!=1:r.add("MISSING_CHARGE" if counts["charge"]==0 else "MULTIPLE_CHARGES")
-        expected=sums["charge"]-sums["refund"]-sums["fee"];observed=sums["payout"];gap=expected-observed
-        if expected<0:r.add("ADJUSTMENTS_EXCEED_CHARGE")
-        if not counts["payout"]:r.add("MISSING_PAYOUT_STATEMENT")
-        if not receipt:r.add("NO_FIXTURE_RECEIPT")
-        if anchor and not receipt:r.add("ANCHOR_WITHOUT_RECEIPT")
-        if unresolved:r.add("UNRESOLVED_INPUT_RECORDS")
-        if r-{"NO_FIXTURE_RECEIPT","EXACT_DUPLICATE_IGNORED"}:status="REVIEW"
-        elif gap:status="DIFFERENCE";r.add("PAYOUT_DIFFERENCE")
-        else:status="ARITHMETIC_MATCH"
-        reports.append({"order_id":ref,"asset":asset,"scale":scale,"status":status,
-          "expected_minor":str(expected),"observed_minor":str(observed),"difference_minor":str(gap),
-          "expected_display":display(expected,scale),"observed_display":display(observed,scale),
-          "difference_display":display(gap,scale),"components_minor":{k:str(v) for k,v in sums.items()},
-          "reasons":sorted(r),"source_refs":sorted(source_refs,key=canonical),
-          "fixture_receipt_status":"PRESENT_UNVERIFIED" if receipt else "ABSENT",
-          "fixture_anchor_status":"PRESENT_UNVERIFIED" if anchor else "ABSENT",
-          "payout_status":"STATEMENT_PRESENT_UNVERIFIED" if counts["payout"] else "NO_STATEMENT",
-          "finality":"NOT_ESTABLISHED"})
-    out={"schema":V+"/report","synthetic":doc["synthetic"],
-      "input_sha256":digest({"schema":V,"synthetic":doc["synthetic"],"orders":orders,"records":records}),
-      "canonicalization":"restricted deterministic JSON v1 (not RFC8785)",
-      "exact_duplicates_ignored":duplicates,"unresolved_records":sorted(unresolved,key=canonical),
-      "orders":reports,"payment_authorization":False,"note":"Arithmetic comparison only; no source authentication or final settlement."}
-    out["report_sha256"]=digest(out)
-    return out
-def verify(doc,report):return canonical(reconcile(doc))==canonical(report)
+from typing import Any
+
+ORDER_SCHEMA = "settlement-evidence/v1"
+
+MAX_INPUT_BYTES = 2_000_000
+MAX_ORDERS = 1_000
+MAX_RECORDS = 10_000
+
+_ID = re.compile(r"[A-Za-z0-9_.:/-]{1,128}")
+_AMOUNT = re.compile(r"0|[1-9][0-9]{0,37}")
+_ASSET = re.compile(r"[A-Z0-9]{2,12}")
+
+# Each record kind may come from one source only, so a payout can never vouch for itself.
+RECORD_SOURCES = {
+    "charge": "order_ledger",
+    "refund": "order_ledger",
+    "fee": "order_ledger",
+    "payout": "payout_statement",
+    "receipt": "paychain_fixture",
+    "anchor": "paychain_fixture",
+}
+_MONEY_KINDS = ("charge", "refund", "fee", "payout")
+
+# Reasons that are worth reporting but do not hold an order back.
+_HARMLESS_REASONS = {"NO_FIXTURE_RECEIPT", "EXACT_DUPLICATE_IGNORED"}
+
+
+class InputError(ValueError):
+    """The input does not follow its contract, so no report is produced."""
+
+
+# --- strict JSON -----------------------------------------------------------------------
+
+
+def canonical(value: Any) -> bytes:
+    """Encode as sorted, compact ASCII JSON. Deterministic, but not full RFC 8785."""
+    return json.dumps(
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False
+    ).encode("ascii")
+
+
+def digest(value: Any) -> str:
+    return hashlib.sha256(canonical(value)).hexdigest()
+
+
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise InputError("duplicate JSON key")
+        result[key] = value
+    return result
+
+
+def _refuse_number(text: str) -> Any:
+    raise InputError("numbers must be plain integers")
+
+
+def decode(raw: bytes) -> Any:
+    """Parse UTF-8 JSON. Refuses duplicate keys, non-integer numbers and oversized input."""
+    if len(raw) > MAX_INPUT_BYTES:
+        raise InputError("input too large")
+    try:
+        return json.loads(
+            raw.decode("utf-8"),
+            object_pairs_hook=_unique_object,
+            parse_float=_refuse_number,
+            parse_constant=_refuse_number,
+        )
+    except InputError:
+        raise
+    except (ValueError, RecursionError):
+        raise InputError("invalid JSON") from None
+
+
+# --- field checks ----------------------------------------------------------------------
+
+
+def shape(value: Any, keys: set[str]) -> None:
+    if not isinstance(value, dict) or set(value) != keys:
+        raise InputError("unexpected or missing fields")
+
+
+def rows(value: Any, name: str, minimum: int, maximum: int) -> list[Any]:
+    if not isinstance(value, list) or not minimum <= len(value) <= maximum:
+        raise InputError(f"{name}: expected {minimum} to {maximum} rows")
+    return value
+
+
+def ident(value: Any, nullable: bool = False) -> None:
+    if nullable and value is None:
+        return
+    if not isinstance(value, str) or not _ID.fullmatch(value):
+        raise InputError("invalid ID")
+
+
+def unit(asset: Any, scale: Any) -> None:
+    if not isinstance(asset, str) or not _ASSET.fullmatch(asset):
+        raise InputError("invalid asset")
+    if type(scale) is not int or not 0 <= scale <= 18:
+        raise InputError("invalid scale")
+
+
+def money(asset: Any, scale: Any, amount: Any) -> None:
+    unit(asset, scale)
+    if not isinstance(amount, str) or not _AMOUNT.fullmatch(amount):
+        raise InputError("invalid amount string")
+
+
+def display(minor: int, scale: int) -> str:
+    """Write an integer count of minor units as a decimal string, for people to read."""
+    sign = "-" if minor < 0 else ""
+    digits = str(abs(minor)).zfill(scale + 1)
+    if scale == 0:
+        return sign + digits
+    return f"{sign}{digits[:-scale]}.{digits[-scale:]}"
+
+
+# --- order-level comparison ------------------------------------------------------------
+
+
+def _validate(doc: Any) -> None:
+    shape(doc, {"schema", "synthetic", "orders", "records"})
+    if doc["schema"] != ORDER_SCHEMA or type(doc["synthetic"]) is not bool:
+        raise InputError("unsupported schema")
+    for order in rows(doc["orders"], "orders", 1, MAX_ORDERS):
+        shape(order, {"id", "asset", "scale"})
+        ident(order["id"])
+        unit(order["asset"], order["scale"])
+    if len({order["id"] for order in doc["orders"]}) != len(doc["orders"]):
+        raise InputError("duplicate order ID")
+    for record in rows(doc["records"], "records", 0, MAX_RECORDS):
+        shape(record, {"source", "id", "order_ref", "kind", "asset", "scale", "amount_minor"})
+        ident(record["source"])
+        ident(record["id"], nullable=True)
+        ident(record["order_ref"], nullable=True)
+        kind = record["kind"]
+        if not isinstance(kind, str) or RECORD_SOURCES.get(kind) != record["source"]:
+            raise InputError("kind and source do not belong together")
+        if kind in _MONEY_KINDS:
+            money(record["asset"], record["scale"], record["amount_minor"])
+        elif any(record[field] is not None for field in ("asset", "scale", "amount_minor")):
+            raise InputError("receipt and anchor records carry no amounts")
+
+
+def reconcile(doc: Any) -> dict[str, Any]:
+    """Compare each order's ledger records with its payout statement records."""
+    _validate(doc)
+    orders = sorted(doc["orders"], key=lambda order: order["id"])
+    records = sorted(doc["records"], key=canonical)
+    known = {order["id"] for order in orders}
+
+    flags: dict[str, set[str]] = defaultdict(set)
+    assigned: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    by_identity: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    unresolved: list[dict[str, Any]] = []
+    duplicates = 0
+
+    for record in records:
+        ref = record["order_ref"]
+        if ref not in known:
+            unresolved.append(_unresolved(record["source"], record["id"], "UNMATCHED_ORDER_REF"))
+        if record["id"] is None:
+            if ref in known:
+                flags[ref].add("MISSING_SOURCE_ID")
+            unresolved.append(_unresolved(record["source"], None, "MISSING_SOURCE_ID"))
+            continue
+        by_identity[record["source"], record["id"]].append(record)
+
+    for (source, source_id), group in sorted(by_identity.items()):
+        first = group[0]
+        if any(record != first for record in group[1:]):
+            for record in group:
+                if record["order_ref"] in known:
+                    flags[record["order_ref"]].add("CONFLICTING_RECORD")
+            unresolved.append(_unresolved(source, source_id, "CONFLICTING_RECORD"))
+            continue
+        ref = first["order_ref"]
+        duplicates += len(group) - 1
+        if ref in known:
+            if len(group) > 1:
+                flags[ref].add("EXACT_DUPLICATE_IGNORED")
+            assigned[ref].append(first)
+
+    report = {
+        "schema": ORDER_SCHEMA + "/report",
+        "synthetic": doc["synthetic"],
+        "input_sha256": digest(
+            {
+                "schema": ORDER_SCHEMA,
+                "synthetic": doc["synthetic"],
+                "orders": orders,
+                "records": records,
+            }
+        ),
+        "canonicalization": "restricted deterministic JSON v1 (not RFC8785)",
+        "exact_duplicates_ignored": duplicates,
+        "unresolved_records": sorted(unresolved, key=canonical),
+        "orders": [
+            _order_report(order, assigned[order["id"]], flags[order["id"]], bool(unresolved))
+            for order in orders
+        ],
+        "payment_authorization": False,
+        "note": "Arithmetic comparison only; no source authentication or final settlement.",
+    }
+    report["report_sha256"] = digest(report)
+    return report
+
+
+def _unresolved(source: str, source_id: str | None, reason: str) -> dict[str, Any]:
+    return {"source": source, "id": source_id, "reason": reason}
+
+
+def _order_report(
+    order: dict[str, Any], records: list[dict[str, Any]], reasons: set[str], unresolved: bool
+) -> dict[str, Any]:
+    asset, scale = order["asset"], order["scale"]
+    sums = dict.fromkeys(_MONEY_KINDS, 0)
+    counts = dict.fromkeys(_MONEY_KINDS, 0)
+    present = {"receipt": False, "anchor": False}
+    for record in records:
+        kind = record["kind"]
+        if kind in present:
+            present[kind] = True
+        elif (record["asset"], record["scale"]) != (asset, scale):
+            reasons.add("ASSET_OR_SCALE_MISMATCH")
+        else:
+            sums[kind] += int(record["amount_minor"])
+            counts[kind] += 1
+
+    expected = sums["charge"] - sums["refund"] - sums["fee"]
+    observed = sums["payout"]
+    difference = expected - observed
+
+    if counts["charge"] == 0:
+        reasons.add("MISSING_CHARGE")
+    elif counts["charge"] > 1:
+        reasons.add("MULTIPLE_CHARGES")
+    if expected < 0:
+        reasons.add("ADJUSTMENTS_EXCEED_CHARGE")
+    if not counts["payout"]:
+        reasons.add("MISSING_PAYOUT_STATEMENT")
+    if not present["receipt"]:
+        reasons.add("NO_FIXTURE_RECEIPT")
+        if present["anchor"]:
+            reasons.add("ANCHOR_WITHOUT_RECEIPT")
+    if unresolved:
+        reasons.add("UNRESOLVED_INPUT_RECORDS")
+
+    if reasons - _HARMLESS_REASONS:
+        status = "REVIEW"
+    elif difference:
+        status = "DIFFERENCE"
+        reasons.add("PAYOUT_DIFFERENCE")
+    else:
+        status = "ARITHMETIC_MATCH"
+
+    return {
+        "order_id": order["id"],
+        "asset": asset,
+        "scale": scale,
+        "status": status,
+        "expected_minor": str(expected),
+        "observed_minor": str(observed),
+        "difference_minor": str(difference),
+        "expected_display": display(expected, scale),
+        "observed_display": display(observed, scale),
+        "difference_display": display(difference, scale),
+        "components_minor": {kind: str(total) for kind, total in sums.items()},
+        "reasons": sorted(reasons),
+        "source_refs": sorted(
+            ({"source": r["source"], "id": r["id"], "kind": r["kind"]} for r in records),
+            key=canonical,
+        ),
+        "fixture_receipt_status": "PRESENT_UNVERIFIED" if present["receipt"] else "ABSENT",
+        "fixture_anchor_status": "PRESENT_UNVERIFIED" if present["anchor"] else "ABSENT",
+        "payout_status": "STATEMENT_PRESENT_UNVERIFIED" if counts["payout"] else "NO_STATEMENT",
+        "finality": "NOT_ESTABLISHED",
+    }
+
+
+def same_report(actual: Any, supplied: Any) -> bool:
+    """True when both encode to the same bytes. A value that cannot be encoded never matches."""
+    try:
+        return canonical(actual) == canonical(supplied)
+    except (TypeError, ValueError, RecursionError):
+        return False
+
+
+def verify(doc: Any, report: Any) -> bool:
+    """Recompute an order-level report from its input and compare it with the one supplied."""
+    return same_report(reconcile(doc), report)

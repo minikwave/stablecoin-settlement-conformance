@@ -1,0 +1,70 @@
+{
+  "canonicalization": "restricted deterministic JSON v1 (not RFC8785)",
+  "exact_duplicates_ignored": 1,
+  "input_sha256": "12f6c5a120d2817e1f6409664be54844ec2943976ff3bd6ffd9457d1c1131cef",
+  "note": "Arithmetic comparison only; no source authentication or final settlement.",
+  "orders": [
+    {
+      "asset": "JPY",
+      "components_minor": {
+        "charge": "20000",
+        "fee": "300",
+        "payout": "16700",
+        "refund": "3000"
+      },
+      "difference_display": "0",
+      "difference_minor": "0",
+      "expected_display": "16700",
+      "expected_minor": "16700",
+      "finality": "NOT_ESTABLISHED",
+      "fixture_anchor_status": "ABSENT",
+      "fixture_receipt_status": "PRESENT_UNVERIFIED",
+      "observed_display": "16700",
+      "observed_minor": "16700",
+      "order_id": "b",
+      "payout_status": "STATEMENT_PRESENT_UNVERIFIED",
+      "reasons": [
+        "EXACT_DUPLICATE_IGNORED"
+      ],
+      "scale": 0,
+      "source_refs": [
+        {
+          "id": "b-day1",
+          "kind": "payout",
+          "source": "payout_statement"
+        },
+        {
+          "id": "b-day2",
+          "kind": "payout",
+          "source": "payout_statement"
+        },
+        {
+          "id": "b:charge",
+          "kind": "charge",
+          "source": "order_ledger"
+        },
+        {
+          "id": "b:fee",
+          "kind": "fee",
+          "source": "order_ledger"
+        },
+        {
+          "id": "b:receipt",
+          "kind": "receipt",
+          "source": "paychain_fixture"
+        },
+        {
+          "id": "b:refund",
+          "kind": "refund",
+          "source": "order_ledger"
+        }
+      ],
+      "status": "ARITHMETIC_MATCH"
+    }
+  ],
+  "payment_authorization": false,
+  "report_sha256": "3ff711974c71544895e436f9bd837a6b2c06c26a2ad87fdad3450ae949e69ee8",
+  "schema": "settlement-evidence/v1/report",
+  "synthetic": true,
+  "unresolved_records": []
+}

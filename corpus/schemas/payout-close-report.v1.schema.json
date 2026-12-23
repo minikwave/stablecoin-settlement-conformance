@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:settlement-conformance:payout-close-report:v1",
+  "title": "Payout close v1, report",
+  "description": "Verdict for one omnibus receipt.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "case_id",
+    "asset",
+    "scale",
+    "receipt_fixture_ref",
+    "receipt_amount_display",
+    "total_only_check",
+    "merchant_aware_check",
+    "reason_codes",
+    "merchants",
+    "receipt_authentication",
+    "production_authorization"
+  ],
+  "properties": {
+    "schema": {
+      "const": "payout-close-report/v1"
+    },
+    "case_id": {
+      "$ref": "#/$defs/id"
+    },
+    "asset": {
+      "$ref": "#/$defs/asset"
+    },
+    "scale": {
+      "$ref": "#/$defs/scale"
+    },
+    "receipt_fixture_ref": {
+      "$ref": "#/$defs/id"
+    },
+    "receipt_amount_display": {
+      "$ref": "#/$defs/decimal"
+    },
+    "total_only_check": {
+      "enum": [
+        "MATCH",
+        "MISMATCH"
+      ]
+    },
+    "merchant_aware_check": {
+      "enum": [
+        "FIXTURE_MATCH",
+        "BLOCK",
+        "INCONCLUSIVE"
+      ]
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "ALLOCATION_RECEIPT_MISMATCH",
+          "ALLOCATION_TOTAL_MISMATCH",
+          "MERCHANT_ALLOCATION_MISMATCH",
+          "MISSING_MERCHANT_ALLOCATION",
+          "NEGATIVE_EXPECTED_AMOUNT",
+          "OMNIBUS_TOTAL_MISMATCH",
+          "UNKNOWN_MERCHANT"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "merchants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "merchant_ref",
+          "expected_minor",
+          "allocated_minor"
+        ],
+        "properties": {
+          "merchant_ref": {
+            "$ref": "#/$defs/id"
+          },
+          "expected_minor": {
+            "$ref": "#/$defs/signed_amount"
+          },
+          "allocated_minor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(0|-?[1-9][0-9]*)$",
+            "not": {
+              "type": "string",
+              "pattern": "\\n"
+            },
+            "description": "null when no allocation row names the merchant."
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 1000
+    },
+    "receipt_authentication": {
+      "const": "NOT_PERFORMED"
+    },
+    "production_authorization": {
+      "const": false
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.:/-]{1,128}$",
+      "not": {
+        "type": "string",
+        "pattern": "\\n"
+      }
+    },
+    "asset": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{2,12}$",
+      "not": {
+        "type": "string",
+        "pattern": "\\n"
+      }
+    },
+    "scale": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 18
+    },
+    "signed_amount": {
+      "type": "string",
+      "pattern": "^(0|-?[1-9][0-9]*)$",
+      "not": {
+        "type": "string",
+        "pattern": "\\n"
+      }
+    },
+    "decimal": {
+      "type": "string",
+      "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+      "not": {
+        "type": "string",
+        "pattern": "\\n"
+      }
+    }
+  }
+}

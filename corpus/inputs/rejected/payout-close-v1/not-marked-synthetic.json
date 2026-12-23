@@ -1,0 +1,14 @@
+{
+  "schema": "payout-close-fixture/v1",
+  "synthetic": false,
+  "case_id": "correct",
+  "receipt": {"fixture_ref": "synthetic-omnibus-190", "network_hint": "paychain-testnet-fixture", "asset": "USDC", "scale": 6, "amount_minor": "190000000"},
+  "merchant_ledger": [
+    {"merchant_ref": "merchant-A", "gross_minor": "100000000", "prior_refund_minor": "10000000"},
+    {"merchant_ref": "merchant-B", "gross_minor": "100000000", "prior_refund_minor": "0"}
+  ],
+  "allocation": [
+    {"merchant_ref": "merchant-A", "receipt_ref": "synthetic-omnibus-190", "amount_minor": "90000000"},
+    {"merchant_ref": "merchant-B", "receipt_ref": "synthetic-omnibus-190", "amount_minor": "100000000"}
+  ]
+}

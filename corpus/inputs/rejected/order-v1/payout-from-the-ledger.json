@@ -1,0 +1,15 @@
+{
+  "orders": [
+    {"asset": "JPY", "id": "a", "scale": 0}
+  ],
+  "records": [
+    {"amount_minor": "20000", "asset": "JPY", "id": "a:charge", "kind": "charge", "order_ref": "a", "scale": 0, "source": "order_ledger"},
+    {"amount_minor": "3000", "asset": "JPY", "id": "a:refund", "kind": "refund", "order_ref": "a", "scale": 0, "source": "order_ledger"},
+    {"amount_minor": "300", "asset": "JPY", "id": "a:fee", "kind": "fee", "order_ref": "a", "scale": 0, "source": "order_ledger"},
+    {"amount_minor": "14000", "asset": "JPY", "id": "a:payout", "kind": "payout", "order_ref": "a", "scale": 0, "source": "order_ledger"},
+    {"amount_minor": null, "asset": null, "id": "a:receipt", "kind": "receipt", "order_ref": "a", "scale": null, "source": "paychain_fixture"},
+    {"amount_minor": null, "asset": null, "id": "a:anchor", "kind": "anchor", "order_ref": "a", "scale": null, "source": "paychain_fixture"}
+  ],
+  "schema": "settlement-evidence/v1",
+  "synthetic": true
+}

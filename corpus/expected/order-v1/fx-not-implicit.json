@@ -1,0 +1,52 @@
+{
+  "canonicalization": "restricted deterministic JSON v1 (not RFC8785)",
+  "exact_duplicates_ignored": 0,
+  "input_sha256": "ab2990309ea80c23ced8cf355aa2c980bf298d267503bb108783b3659e762f07",
+  "note": "Arithmetic comparison only; no source authentication or final settlement.",
+  "orders": [
+    {
+      "asset": "JPY",
+      "components_minor": {
+        "charge": "20000",
+        "fee": "0",
+        "payout": "0",
+        "refund": "0"
+      },
+      "difference_display": "20000",
+      "difference_minor": "20000",
+      "expected_display": "20000",
+      "expected_minor": "20000",
+      "finality": "NOT_ESTABLISHED",
+      "fixture_anchor_status": "ABSENT",
+      "fixture_receipt_status": "ABSENT",
+      "observed_display": "0",
+      "observed_minor": "0",
+      "order_id": "f",
+      "payout_status": "NO_STATEMENT",
+      "reasons": [
+        "ASSET_OR_SCALE_MISMATCH",
+        "MISSING_PAYOUT_STATEMENT",
+        "NO_FIXTURE_RECEIPT"
+      ],
+      "scale": 0,
+      "source_refs": [
+        {
+          "id": "f:charge",
+          "kind": "charge",
+          "source": "order_ledger"
+        },
+        {
+          "id": "f:payout",
+          "kind": "payout",
+          "source": "payout_statement"
+        }
+      ],
+      "status": "REVIEW"
+    }
+  ],
+  "payment_authorization": false,
+  "report_sha256": "050b24599948d400025fb013e416434f51176627df509c65c5859872d24bc84a",
+  "schema": "settlement-evidence/v1/report",
+  "synthetic": true,
+  "unresolved_records": []
+}

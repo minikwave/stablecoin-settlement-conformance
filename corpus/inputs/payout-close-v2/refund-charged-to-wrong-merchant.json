@@ -1,0 +1,23 @@
+{
+  "schema": "payout-close-fixture/v2",
+  "synthetic": true,
+  "case_id": "refund-charged-to-wrong-merchant",
+  "close": {"batch_ref": "batch-02", "operator_ref": "operator-demo", "network_ref": "paychain-testnet-fixture", "asset": "USDC", "scale": 6},
+  "receipts": [
+    {"receipt_ref": "synthetic-omnibus-190", "network_ref": "paychain-testnet-fixture", "asset": "USDC", "scale": 6, "amount_minor": "190000000"}
+  ],
+  "observations": [
+    {"observer_ref": "observer-demo", "receipt_ref": "synthetic-omnibus-190", "network_ref": "paychain-testnet-fixture", "asset": "USDC", "scale": 6, "amount_minor": "190000000", "state": "confirmed"}
+  ],
+  "ledger": [
+    {"source_id": "A-sale-0", "merchant_ref": "merchant-A", "batch_ref": "batch-01", "kind": "charge", "asset": "USDC", "scale": 6, "amount_minor": "50000000"},
+    {"source_id": "A-refund-0", "merchant_ref": "merchant-A", "batch_ref": "batch-02", "kind": "refund", "asset": "USDC", "scale": 6, "amount_minor": "10000000"},
+    {"source_id": "A-sale-1", "merchant_ref": "merchant-A", "batch_ref": "batch-02", "kind": "charge", "asset": "USDC", "scale": 6, "amount_minor": "100000000"},
+    {"source_id": "B-sale-1", "merchant_ref": "merchant-B", "batch_ref": "batch-02", "kind": "charge", "asset": "USDC", "scale": 6, "amount_minor": "100000000"}
+  ],
+  "payouts": [
+    {"source_id": "A-payout-0", "merchant_ref": "merchant-A", "batch_ref": "batch-01", "receipt_ref": "synthetic-previous-50", "asset": "USDC", "scale": 6, "amount_minor": "50000000"},
+    {"source_id": "A-payout-1", "merchant_ref": "merchant-A", "batch_ref": "batch-02", "receipt_ref": "synthetic-omnibus-190", "asset": "USDC", "scale": 6, "amount_minor": "100000000"},
+    {"source_id": "B-payout-1", "merchant_ref": "merchant-B", "batch_ref": "batch-02", "receipt_ref": "synthetic-omnibus-190", "asset": "USDC", "scale": 6, "amount_minor": "90000000"}
+  ]
+}

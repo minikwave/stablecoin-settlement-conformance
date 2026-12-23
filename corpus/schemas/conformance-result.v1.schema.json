@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:settlement-conformance:conformance-result:v1",
+  "title": "Conformance run result",
+  "description": "What one implementation did with the corpus. It covers synthetic cases only and certifies nothing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "kit_version",
+    "corpus",
+    "implementation",
+    "environment",
+    "summary",
+    "agrees",
+    "cases"
+  ],
+  "properties": {
+    "schema": {
+      "const": "conformance-result/v1"
+    },
+    "kit_version": {
+      "type": "string"
+    },
+    "corpus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "cases_sha256"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "cases_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "not": {
+            "type": "string",
+            "pattern": "\\n"
+          }
+        }
+      }
+    },
+    "implementation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "reference",
+            "command",
+            "results-folder"
+          ]
+        },
+        "value": {
+          "type": "string"
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "python",
+        "platform"
+      ],
+      "properties": {
+        "python": {
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reports",
+        "verdict",
+        "core",
+        "full",
+        "replayable",
+        "replay",
+        "rejects",
+        "rejected",
+        "must_not_close",
+        "false_clean",
+        "must_close",
+        "false_alarm",
+        "total_only_must_not_close",
+        "total_only_false_clean"
+      ],
+      "properties": {
+        "reports": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verdict": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "core": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "full": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "replayable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "replay": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rejects": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rejected": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "must_not_close": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "false_clean": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "must_close": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "false_alarm": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_only_must_not_close": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_only_false_clean": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "agrees": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "core",
+        "full"
+      ],
+      "properties": {
+        "core": {
+          "type": "boolean"
+        },
+        "full": {
+          "type": "boolean"
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "contract",
+          "input",
+          "expected",
+          "actual",
+          "verdict",
+          "core",
+          "full",
+          "replay",
+          "detail"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "contract": {
+            "enum": [
+              "settlement-evidence/v1",
+              "payout-close-fixture/v1",
+              "payout-close-fixture/v2"
+            ]
+          },
+          "input": {
+            "type": "string"
+          },
+          "expected": {
+            "type": "string"
+          },
+          "actual": {
+            "type": "string"
+          },
+          "verdict": {
+            "type": "boolean"
+          },
+          "core": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "full": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "replay": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

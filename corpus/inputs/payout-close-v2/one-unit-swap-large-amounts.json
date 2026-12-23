@@ -1,0 +1,20 @@
+{
+  "schema": "payout-close-fixture/v2",
+  "synthetic": true,
+  "case_id": "one-unit-swap-large-amounts",
+  "close": {"batch_ref": "batch-02", "operator_ref": "operator-demo", "network_ref": "paychain-testnet-fixture", "asset": "TEST18", "scale": 18},
+  "receipts": [
+    {"receipt_ref": "synthetic-omnibus-18dp", "network_ref": "paychain-testnet-fixture", "asset": "TEST18", "scale": 18, "amount_minor": "3580246791358024679135801"}
+  ],
+  "observations": [
+    {"observer_ref": "observer-demo", "receipt_ref": "synthetic-omnibus-18dp", "network_ref": "paychain-testnet-fixture", "asset": "TEST18", "scale": 18, "amount_minor": "3580246791358024679135801", "state": "confirmed"}
+  ],
+  "ledger": [
+    {"source_id": "A-sale-1", "merchant_ref": "merchant-A", "batch_ref": "batch-02", "kind": "charge", "asset": "TEST18", "scale": 18, "amount_minor": "1234567890123456789012345"},
+    {"source_id": "B-sale-1", "merchant_ref": "merchant-B", "batch_ref": "batch-02", "kind": "charge", "asset": "TEST18", "scale": 18, "amount_minor": "2345678901234567890123456"}
+  ],
+  "payouts": [
+    {"source_id": "A-payout-1", "merchant_ref": "merchant-A", "batch_ref": "batch-02", "receipt_ref": "synthetic-omnibus-18dp", "asset": "TEST18", "scale": 18, "amount_minor": "1234567890123456789012344"},
+    {"source_id": "B-payout-1", "merchant_ref": "merchant-B", "batch_ref": "batch-02", "receipt_ref": "synthetic-omnibus-18dp", "asset": "TEST18", "scale": 18, "amount_minor": "2345678901234567890123457"}
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "asset": "USDC",
+  "batch_ref": "batch-02",
+  "case_id": "conflicting-receipt",
+  "exact_duplicates_ignored": 0,
+  "expected_total_minor": "190000000",
+  "findings": [
+    {
+      "code": "CONFLICTING_RECORD",
+      "ref": "synthetic-omnibus-190",
+      "subject": "receipt"
+    }
+  ],
+  "merchant_aware_check": "BLOCK",
+  "merchants": [
+    {
+      "allocated_minor": "90000000",
+      "difference_minor": "0",
+      "expected_minor": "90000000",
+      "merchant_ref": "merchant-A"
+    },
+    {
+      "allocated_minor": "100000000",
+      "difference_minor": "0",
+      "expected_minor": "100000000",
+      "merchant_ref": "merchant-B"
+    }
+  ],
+  "production_authorization": false,
+  "reason_codes": [
+    "CONFLICTING_RECORD"
+  ],
+  "receipt_authentication": "NOT_PERFORMED",
+  "receipt_total_minor": null,
+  "receipts": [],
+  "scale": 6,
+  "schema": "payout-close-report/v2",
+  "total_only_check": "NOT_COMPARABLE"
+}

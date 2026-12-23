@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:settlement-conformance:reason-code-registry:v1",
+  "title": "Reason code registry",
+  "description": "Stable names for everything a report can say about its input.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "effects",
+    "codes"
+  ],
+  "properties": {
+    "schema": {
+      "const": "reason-code-registry/v1"
+    },
+    "effects": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "codes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "effects",
+          "meaning",
+          "check_first"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z_]+$",
+            "not": {
+              "type": "string",
+              "pattern": "\\n"
+            }
+          },
+          "effects": {
+            "type": "object",
+            "minProperties": 1,
+            "propertyNames": {
+              "enum": [
+                "settlement-evidence/v1",
+                "payout-close-fixture/v1",
+                "payout-close-fixture/v2"
+              ]
+            },
+            "additionalProperties": {
+              "enum": [
+                "block",
+                "inconclusive",
+                "review",
+                "difference",
+                "info"
+              ]
+            }
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "receipt",
+                "ledger",
+                "payout",
+                "merchant"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "meaning": {
+            "$ref": "#/$defs/text"
+          },
+          "check_first": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      },
+      "minItems": 1
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "en",
+        "ko"
+      ],
+      "properties": {
+        "en": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ko": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  }
+}

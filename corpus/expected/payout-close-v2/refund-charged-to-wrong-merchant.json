@@ -1,0 +1,52 @@
+{
+  "asset": "USDC",
+  "batch_ref": "batch-02",
+  "case_id": "refund-charged-to-wrong-merchant",
+  "exact_duplicates_ignored": 0,
+  "expected_total_minor": "190000000",
+  "findings": [
+    {
+      "code": "MERCHANT_ALLOCATION_MISMATCH",
+      "ref": "merchant-A",
+      "subject": "merchant"
+    },
+    {
+      "code": "MERCHANT_ALLOCATION_MISMATCH",
+      "ref": "merchant-B",
+      "subject": "merchant"
+    }
+  ],
+  "merchant_aware_check": "BLOCK",
+  "merchants": [
+    {
+      "allocated_minor": "100000000",
+      "difference_minor": "-10000000",
+      "expected_minor": "90000000",
+      "merchant_ref": "merchant-A"
+    },
+    {
+      "allocated_minor": "90000000",
+      "difference_minor": "10000000",
+      "expected_minor": "100000000",
+      "merchant_ref": "merchant-B"
+    }
+  ],
+  "production_authorization": false,
+  "reason_codes": [
+    "MERCHANT_ALLOCATION_MISMATCH"
+  ],
+  "receipt_authentication": "NOT_PERFORMED",
+  "receipt_total_minor": "190000000",
+  "receipts": [
+    {
+      "allocated_minor": "190000000",
+      "amount_minor": "190000000",
+      "observation": "CONFIRMED",
+      "receipt_ref": "synthetic-omnibus-190",
+      "unallocated_minor": "0"
+    }
+  ],
+  "scale": 6,
+  "schema": "payout-close-report/v2",
+  "total_only_check": "MATCH"
+}
